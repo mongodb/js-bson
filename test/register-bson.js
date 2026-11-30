@@ -34,7 +34,7 @@ chai.use(function (chai) {
       // chai reports the thrown error's constructor name as a string, older versions reported the error itself
       const { actual, expected } = assertionError;
       const actualName = typeof actual === 'string' ? actual : actual?.name;
-      if (actualName === expected) {
+      if (!isNegated && actualName === expected) {
         return;
       }
       throw assertionError;
