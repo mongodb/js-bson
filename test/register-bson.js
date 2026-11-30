@@ -6,7 +6,7 @@ require('source-map-support').install({
 
 const { inspect } = require('node:util');
 const chai = require('chai');
-chai.use(require('sinon-chai'));
+chai.use(require('sinon-chai').default);
 chai.config.truncateThreshold = 0;
 
 const { loadCJSModuleBSON } = require('./load_bson');
@@ -31,7 +31,10 @@ chai.use(function (chai) {
     try {
       throwsAssertion.call(this, ...args);
     } catch (assertionError) {
-      if (assertionError.actual?.name === assertionError.expected) {
+      // chai reports the thrown error's constructor name as a string, older versions reported the error itself
+      const { actual, expected } = assertionError;
+      const actualName = typeof actual === 'string' ? actual : actual?.name;
+      if (actualName === expected) {
         return;
       }
       throw assertionError;

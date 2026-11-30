@@ -14,14 +14,14 @@ updates:
     schedule:
       interval: "monthly"
     ignore:
-      # chai is esmodule only.
-      - dependency-name: "chai"
-        versions: [">=5.0.0"]
-      # sinon-chai 4.x+ supports chai 5.x+.
-      - dependency-name: "sinon-chai"
-        versions: [">=4.0.0"]
       # we ignore TS as a part of quarterly dependency updates.
       - dependency-name: "typescript"
+      # ESLint 10 only reads eslint.config.* files, and this repo uses .eslintrc.json (NODE-7823, NODE-7818).
+      - dependency-name: "eslint"
+        versions: [">=10.0.0"]
+      # tar 8+ requires Node 22 (NODE-7708).
+      - dependency-name: "tar"
+        versions: [">=8.0.0"]
     groups:
       prod-dependencies:
         dependency-type: "production"
