@@ -4,10 +4,10 @@ const FLOAT = new Float64Array(1);
 const INT64 = new BigInt64Array(FLOAT.buffer, 0, 1);
 const BYTES = new Uint8Array(FLOAT.buffer, 0, 8);
 
-FLOAT[0] = -1;
-// Little endian [0, 0, 0, 0, 0, 0,  240, 191]
-// Big endian    [191, 240, 0, 0, 0, 0, 0, 0]
-const isBigEndian = BYTES[7] === 0;
+INT64[0] = 0x0102030405060708n;
+// Little endian [8, 7, 6, 5, 4, 3, 2, 1]
+// Big endian    [1, 2, 3, 4, 5, 6, 7, 8]
+const isBigEndian = BYTES[7] === 8;
 
 /**
  * @experimental
