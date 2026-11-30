@@ -1,5 +1,6 @@
 import { expect } from 'chai';
 import { NumberUtils } from '../../../src/utils/number_utils';
+import { BSONError } from '../../../src/error';
 
 const FLOAT = new Float64Array(1);
 const FLOAT_BYTES = new Uint8Array(FLOAT.buffer, 0, 8);
@@ -108,7 +109,13 @@ describe('NumberUtils', () => {
     });
 
     it('throws if offset is out of bounds', () => {
-      expect(() => NumberUtils.getBigInt64LE(b(0, 0, 0, 0, 0, 0, 0, 1), 4)).to.throw(RangeError);
+      let thrownError: unknown;
+      try {
+        NumberUtils.getBigInt64LE(b(0, 0, 0, 0, 0, 0, 0, 1), 4);
+      } catch (error) {
+        thrownError = error;
+      }
+      expect(BSONError.isBSONError(thrownError)).to.be.true;
     });
   });
 
