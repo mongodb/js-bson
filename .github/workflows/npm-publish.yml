@@ -38,7 +38,7 @@ jobs:
         with:
           ref: ${{ env.REF }}
       - name: Install Node and dependencies
-        uses: mongodb-labs/drivers-github-tools/node/setup@v3
+        uses: mongodb-labs/drivers-github-tools/node/setup@034ec34103f5a8080e19e09af25f0f6b7597bf8a # v3.2.0
       - run: npm version "$VERSION" --git-tag-version=false --allow-same-version
         env:
           VERSION: ${{ inputs.version }}

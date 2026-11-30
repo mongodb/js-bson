@@ -63,7 +63,7 @@ jobs:
 
       # Setup Node.js and npm install
       - name: Install Node and dependencies
-        uses: mongodb-labs/drivers-github-tools/node/setup@v3
+        uses: mongodb-labs/drivers-github-tools/node/setup@034ec34103f5a8080e19e09af25f0f6b7597bf8a # v3.2.0
 
 
       # See: https://github.com/googleapis/release-please/issues/1274
