@@ -3,9 +3,9 @@
 
 const path = require('path');
 
-const isProduction = process.env.NODE_ENV === 'production';
-
 const config = {
+  // the build script passes --mode=production, which takes precedence over this
+  mode: 'development',
   entry: './src/index.ts',
   output: {
     path: path.resolve(__dirname, 'dist')
@@ -36,11 +36,4 @@ const config = {
   }
 };
 
-module.exports = () => {
-  if (isProduction) {
-    config.mode = 'production';
-  } else {
-    config.mode = 'development';
-  }
-  return config;
-};
+module.exports = config;
