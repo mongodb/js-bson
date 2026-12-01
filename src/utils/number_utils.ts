@@ -1,10 +1,13 @@
-const FLOAT = new Float64Array(1);
-const FLOAT_BYTES = new Uint8Array(FLOAT.buffer, 0, 8);
+import { BSONError } from '../error';
 
-FLOAT[0] = -1;
-// Little endian [0, 0, 0, 0, 0, 0,  240, 191]
-// Big endian    [191, 240, 0, 0, 0, 0, 0, 0]
-const isBigEndian = FLOAT_BYTES[7] === 0;
+const FLOAT = new Float64Array(1);
+const INT64 = new BigInt64Array(FLOAT.buffer, 0, 1);
+const BYTES = new Uint8Array(FLOAT.buffer, 0, 8);
+
+INT64[0] = 0x0102030405060708n;
+// Little endian [8, 7, 6, 5, 4, 3, 2, 1]
+// Big endian    [1, 2, 3, 4, 5, 6, 7, 8]
+const isBigEndian = BYTES[7] === 8;
 
 /**
  * @experimental
@@ -82,46 +85,62 @@ export const NumberUtils: NumberUtils = {
   },
 
   /** Reads a little-endian 64-bit integer from source */
-  getBigInt64LE(source: Uint8Array, offset: number): bigint {
-    const hi = BigInt(
-      source[offset + 4] +
-        source[offset + 5] * 256 +
-        source[offset + 6] * 65536 +
-        (source[offset + 7] << 24)
-    ); // Overflow
-
-    const lo = BigInt(
-      source[offset] +
-        source[offset + 1] * 256 +
-        source[offset + 2] * 65536 +
-        source[offset + 3] * 16777216
-    );
-
-    return (hi << 32n) + lo;
-  },
+  getBigInt64LE: isBigEndian
+    ? (source: Uint8Array, offset: number) => {
+        const first = source[offset];
+        const final = source[offset + 7];
+        if (first === undefined || final === undefined) {
+          throw new BSONError('Attempt to access memory outside buffer bounds');
+        }
+        BYTES[7] = first;
+        BYTES[6] = source[offset + 1];
+        BYTES[5] = source[offset + 2];
+        BYTES[4] = source[offset + 3];
+        BYTES[3] = source[offset + 4];
+        BYTES[2] = source[offset + 5];
+        BYTES[1] = source[offset + 6];
+        BYTES[0] = final;
+        return INT64[0];
+      }
+    : (source: Uint8Array, offset: number) => {
+        const first = source[offset];
+        const final = source[offset + 7];
+        if (first === undefined || final === undefined) {
+          throw new BSONError('Attempt to access memory outside buffer bounds');
+        }
+        BYTES[0] = first;
+        BYTES[1] = source[offset + 1];
+        BYTES[2] = source[offset + 2];
+        BYTES[3] = source[offset + 3];
+        BYTES[4] = source[offset + 4];
+        BYTES[5] = source[offset + 5];
+        BYTES[6] = source[offset + 6];
+        BYTES[7] = final;
+        return INT64[0];
+      },
 
   /** Reads a little-endian 64-bit float from source */
   getFloat64LE: isBigEndian
     ? (source: Uint8Array, offset: number) => {
-        FLOAT_BYTES[7] = source[offset];
-        FLOAT_BYTES[6] = source[offset + 1];
-        FLOAT_BYTES[5] = source[offset + 2];
-        FLOAT_BYTES[4] = source[offset + 3];
-        FLOAT_BYTES[3] = source[offset + 4];
-        FLOAT_BYTES[2] = source[offset + 5];
-        FLOAT_BYTES[1] = source[offset + 6];
-        FLOAT_BYTES[0] = source[offset + 7];
+        BYTES[7] = source[offset];
+        BYTES[6] = source[offset + 1];
+        BYTES[5] = source[offset + 2];
+        BYTES[4] = source[offset + 3];
+        BYTES[3] = source[offset + 4];
+        BYTES[2] = source[offset + 5];
+        BYTES[1] = source[offset + 6];
+        BYTES[0] = source[offset + 7];
         return FLOAT[0];
       }
     : (source: Uint8Array, offset: number) => {
-        FLOAT_BYTES[0] = source[offset];
-        FLOAT_BYTES[1] = source[offset + 1];
-        FLOAT_BYTES[2] = source[offset + 2];
-        FLOAT_BYTES[3] = source[offset + 3];
-        FLOAT_BYTES[4] = source[offset + 4];
-        FLOAT_BYTES[5] = source[offset + 5];
-        FLOAT_BYTES[6] = source[offset + 6];
-        FLOAT_BYTES[7] = source[offset + 7];
+        BYTES[0] = source[offset];
+        BYTES[1] = source[offset + 1];
+        BYTES[2] = source[offset + 2];
+        BYTES[3] = source[offset + 3];
+        BYTES[4] = source[offset + 4];
+        BYTES[5] = source[offset + 5];
+        BYTES[6] = source[offset + 6];
+        BYTES[7] = source[offset + 7];
         return FLOAT[0];
       },
 
@@ -150,55 +169,56 @@ export const NumberUtils: NumberUtils = {
   },
 
   /** Write a little-endian 64-bit integer to source */
-  setBigInt64LE(destination: Uint8Array, offset: number, value: bigint): 8 {
-    const mask32bits = 0xffff_ffffn;
-
-    /** lower 32 bits */
-    let lo = Number(value & mask32bits);
-    destination[offset] = lo;
-    lo >>= 8;
-    destination[offset + 1] = lo;
-    lo >>= 8;
-    destination[offset + 2] = lo;
-    lo >>= 8;
-    destination[offset + 3] = lo;
-
-    let hi = Number((value >> 32n) & mask32bits);
-    destination[offset + 4] = hi;
-    hi >>= 8;
-    destination[offset + 5] = hi;
-    hi >>= 8;
-    destination[offset + 6] = hi;
-    hi >>= 8;
-    destination[offset + 7] = hi;
-
-    return 8;
-  },
+  setBigInt64LE: isBigEndian
+    ? (destination: Uint8Array, offset: number, value: bigint) => {
+        INT64[0] = value;
+        destination[offset] = BYTES[7];
+        destination[offset + 1] = BYTES[6];
+        destination[offset + 2] = BYTES[5];
+        destination[offset + 3] = BYTES[4];
+        destination[offset + 4] = BYTES[3];
+        destination[offset + 5] = BYTES[2];
+        destination[offset + 6] = BYTES[1];
+        destination[offset + 7] = BYTES[0];
+        return 8;
+      }
+    : (destination: Uint8Array, offset: number, value: bigint) => {
+        INT64[0] = value;
+        destination[offset] = BYTES[0];
+        destination[offset + 1] = BYTES[1];
+        destination[offset + 2] = BYTES[2];
+        destination[offset + 3] = BYTES[3];
+        destination[offset + 4] = BYTES[4];
+        destination[offset + 5] = BYTES[5];
+        destination[offset + 6] = BYTES[6];
+        destination[offset + 7] = BYTES[7];
+        return 8;
+      },
 
   /** Writes a little-endian 64-bit float to destination */
   setFloat64LE: isBigEndian
     ? (destination: Uint8Array, offset: number, value: number) => {
         FLOAT[0] = value;
-        destination[offset] = FLOAT_BYTES[7];
-        destination[offset + 1] = FLOAT_BYTES[6];
-        destination[offset + 2] = FLOAT_BYTES[5];
-        destination[offset + 3] = FLOAT_BYTES[4];
-        destination[offset + 4] = FLOAT_BYTES[3];
-        destination[offset + 5] = FLOAT_BYTES[2];
-        destination[offset + 6] = FLOAT_BYTES[1];
-        destination[offset + 7] = FLOAT_BYTES[0];
+        destination[offset] = BYTES[7];
+        destination[offset + 1] = BYTES[6];
+        destination[offset + 2] = BYTES[5];
+        destination[offset + 3] = BYTES[4];
+        destination[offset + 4] = BYTES[3];
+        destination[offset + 5] = BYTES[2];
+        destination[offset + 6] = BYTES[1];
+        destination[offset + 7] = BYTES[0];
         return 8;
       }
     : (destination: Uint8Array, offset: number, value: number) => {
         FLOAT[0] = value;
-        destination[offset] = FLOAT_BYTES[0];
-        destination[offset + 1] = FLOAT_BYTES[1];
-        destination[offset + 2] = FLOAT_BYTES[2];
-        destination[offset + 3] = FLOAT_BYTES[3];
-        destination[offset + 4] = FLOAT_BYTES[4];
-        destination[offset + 5] = FLOAT_BYTES[5];
-        destination[offset + 6] = FLOAT_BYTES[6];
-        destination[offset + 7] = FLOAT_BYTES[7];
+        destination[offset] = BYTES[0];
+        destination[offset + 1] = BYTES[1];
+        destination[offset + 2] = BYTES[2];
+        destination[offset + 3] = BYTES[3];
+        destination[offset + 4] = BYTES[4];
+        destination[offset + 5] = BYTES[5];
+        destination[offset + 6] = BYTES[6];
+        destination[offset + 7] = BYTES[7];
         return 8;
       }
 };
