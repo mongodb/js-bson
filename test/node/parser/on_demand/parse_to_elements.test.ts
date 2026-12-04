@@ -7,6 +7,17 @@ import { bufferFromHexArray, stringToUTF8HexBytes, int32LEToHex } from '../../to
 const parseToElements = BSON.onDemand.parseToElements;
 const BSONOffsetError = BSON.BSONOffsetError;
 
+describe('onDemand namespace', () => {
+  it('only exposes parseToElements', () => {
+    expect(Object.keys(BSON.onDemand)).to.deep.equal(['parseToElements']);
+  });
+
+  it('exposes ByteUtils and NumberUtils from the top-level export', () => {
+    expect(BSON.ByteUtils).to.be.an('object');
+    expect(BSON.NumberUtils).to.be.an('object');
+  });
+});
+
 describe('parseToElements()', () => {
   context('when given less than 5 bytes', () => {
     it('throws an error indicating minimum required size', () => {
