@@ -23,7 +23,9 @@ echo "import * as BSON from '.'" > file.ts && node $TSC $TSC_EXTRA_FLAGS --noEmi
 
 # check compilation
 rm -rf node_modules/@types/eslint # not a dependency we use, but breaks the build :(
-node $TSC $TSC_EXTRA_FLAGS bson.d.ts
+# tsc ignores tsconfig.json when files are passed, so only load the types the declarations need
+# instead of every installed @types package (@types/sinon-chai does not compile without esModuleInterop)
+node $TSC $TSC_EXTRA_FLAGS --types node bson.d.ts
 
 if [[ $TRY_COMPILING_LIBRARY != "false" ]]; then
     npm run build:ts
