@@ -17,6 +17,23 @@ describe('ObjectId', function () {
     });
   });
 
+  describe('toHexString()', () => {
+    it('returns a lowercase string when constructed from an uppercase hex string', function () {
+      const hex = 'AABBCCDDEEFF001122334455';
+      expect(new ObjectId(hex).toHexString()).to.equal(hex.toLowerCase());
+    });
+
+    it('reflects the new bytes after the id is reassigned', function () {
+      const oid = new ObjectId('00'.repeat(12));
+      oid.id = new Uint8Array(12).fill(0xff);
+      expect(oid.toHexString()).to.equal('ff'.repeat(12));
+    });
+
+    it('does not expose a cacheHexString flag', function () {
+      expect(ObjectId).to.not.have.property('cacheHexString');
+    });
+  });
+
   describe('getTimestamp()', () => {
     it('fetches the big endian int32 leading the Oid and create a Date instance', function () {
       const a = new ObjectId('00000002' + '00'.repeat(8));
