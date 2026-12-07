@@ -39,17 +39,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install Node and dependencies
-        uses: mongodb-labs/drivers-github-tools/node/setup@v3
+        uses: mongodb-labs/drivers-github-tools/node/setup@034ec34103f5a8080e19e09af25f0f6b7597bf8a # v3.2.0
         with:
           ignore_install_scripts: false
 
       - name: Load version and package info
-        uses: mongodb-labs/drivers-github-tools/node/get_version_info@v3
+        uses: mongodb-labs/drivers-github-tools/node/get_version_info@034ec34103f5a8080e19e09af25f0f6b7597bf8a # v3.2.0
         with:
           npm_package_name: bson
 
       - name: actions/compress_sign_and_upload
-        uses: mongodb-labs/drivers-github-tools/node/sign_node_package@v3
+        uses: mongodb-labs/drivers-github-tools/node/sign_node_package@034ec34103f5a8080e19e09af25f0f6b7597bf8a # v3.2.0
         with:
           aws_role_arn: ${{ secrets.AWS_ROLE_ARN }}
           aws_region_name: us-east-1
@@ -65,13 +65,13 @@ jobs:
       # only used for mongodb-client-encryption
       - name: Augment SBOM and copy to release assets
         if: ${{ '' != '' }}
-        uses: mongodb-labs/drivers-github-tools/sbom@v3
+        uses: mongodb-labs/drivers-github-tools/sbom@034ec34103f5a8080e19e09af25f0f6b7597bf8a # v3.2.0
         with:
           silk_asset_group: ''
           sbom_file_name: sbom.json
 
       - name: Generate authorized pub report
-        uses: mongodb-labs/drivers-github-tools/full-report@v3
+        uses: mongodb-labs/drivers-github-tools/full-report@034ec34103f5a8080e19e09af25f0f6b7597bf8a # v3.2.0
         with:
           release_version: ${{ env.package_version }}
           product_name: bson
@@ -83,7 +83,7 @@ jobs:
           evergreen_project: js-bson
           evergreen_commit: ${{ env.commit }}
 
-      - uses: mongodb-labs/drivers-github-tools/upload-s3-assets@v3
+      - uses: mongodb-labs/drivers-github-tools/upload-s3-assets@034ec34103f5a8080e19e09af25f0f6b7597bf8a # v3.2.0
         with:
           version: ${{ env.package_version }}
           product_name: bson
