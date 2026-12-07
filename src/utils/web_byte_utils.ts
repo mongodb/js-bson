@@ -207,21 +207,21 @@ export const webByteUtils = {
     return Uint8Array.from(atob(base64), c => c.charCodeAt(0));
   },
 
-  fromUTF8(utf8: string): Uint8Array {
+  toUTF8(utf8: string): Uint8Array {
     return new TextEncoder().encode(utf8);
   },
 
   toBase64(uint8array: Uint8Array): string {
-    return btoa(webByteUtils.toISO88591(uint8array));
+    return btoa(webByteUtils.fromISO88591(uint8array));
   },
 
   /** **Legacy** binary strings are an outdated method of data transfer. Do not add public API support for interpreting this format */
-  fromISO88591(codePoints: string): Uint8Array {
+  toISO88591(codePoints: string): Uint8Array {
     return Uint8Array.from(codePoints, c => c.charCodeAt(0) & 0xff);
   },
 
   /** **Legacy** binary strings are an outdated method of data transfer. Do not add public API support for interpreting this format */
-  toISO88591(uint8array: Uint8Array): string {
+  fromISO88591(uint8array: Uint8Array): string {
     return Array.from(Uint16Array.from(uint8array), b => String.fromCharCode(b)).join('');
   },
 
@@ -251,7 +251,7 @@ export const webByteUtils = {
     return Array.from(uint8array, byte => byte.toString(16).padStart(2, '0')).join('');
   },
 
-  toUTF8(uint8array: Uint8Array, start: number, end: number, fatal: boolean): string {
+  fromUTF8(uint8array: Uint8Array, start: number, end: number, fatal: boolean): string {
     const basicLatin = end - start <= 20 ? tryReadBasicLatin(uint8array, start, end) : null;
     if (basicLatin != null) {
       return basicLatin;

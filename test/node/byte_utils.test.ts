@@ -241,7 +241,7 @@ const fromBase64Tests: ByteUtilTest<'fromBase64'>[] = [
     }
   }
 ];
-const fromUTF8Tests: ByteUtilTest<'fromUTF8'>[] = [
+const toUTF8Tests: ByteUtilTest<'toUTF8'>[] = [
   {
     name: 'should create buffer from utf8 input',
     inputs: ['hello world!'],
@@ -373,7 +373,7 @@ const toHexTests: ByteUtilTest<'toHex'>[] = [
     }
   }
 ];
-const fromISO88591Tests: ByteUtilTest<'fromISO88591'>[] = [
+const toISO88591Tests: ByteUtilTest<'toISO88591'>[] = [
   {
     name: 'should create buffer from ISO-8859-1 input',
     inputs: [Buffer.from('abc\u{1f913}', 'utf8').toString('latin1')],
@@ -391,7 +391,7 @@ const fromISO88591Tests: ByteUtilTest<'fromISO88591'>[] = [
     }
   }
 ];
-const toISO88591Tests: ByteUtilTest<'toISO88591'>[] = [
+const fromISO88591Tests: ByteUtilTest<'fromISO88591'>[] = [
   {
     name: 'should create latin1 string from buffer input',
     inputs: [Buffer.from('abc\u{1f913}', 'utf8')],
@@ -444,7 +444,7 @@ const encodeUTF8IntoTests: ByteUtilTest<'encodeUTF8Into'>[] = [
   }
 ];
 
-const toUTF8Tests: ByteUtilTest<'toUTF8'>[] = [
+const fromUTF8Tests: ByteUtilTest<'fromUTF8'>[] = [
   {
     name: 'should create utf8 string from buffer input',
     inputs: [Buffer.from('abc\u{1f913}', 'utf8'), 0, 7, false],
@@ -866,14 +866,14 @@ const table = new Map<keyof ByteUtils, ByteUtilTest<keyof ByteUtils>[]>([
   ['equals', equalsTests],
   ['fromNumberArray', fromNumberArrayTests],
   ['fromBase64', fromBase64Tests],
-  ['fromUTF8', fromUTF8Tests],
+  ['toUTF8', toUTF8Tests],
   ['toBase64', toBase64Tests],
   ['fromHex', fromHexTests],
   ['toHex', toHexTests],
-  ['fromISO88591', fromISO88591Tests],
   ['toISO88591', toISO88591Tests],
+  ['fromISO88591', fromISO88591Tests],
   ['encodeUTF8Into', encodeUTF8IntoTests],
-  ['toUTF8', toUTF8Tests],
+  ['fromUTF8', fromUTF8Tests],
   ['utf8ByteLength', utf8ByteLengthTests],
   ['randomBytes', randomBytesTests],
   ['swap32', swap32Tests],
@@ -980,7 +980,7 @@ describe('ByteUtils', () => {
     });
   });
 
-  describe('toUTF8 basic latin optimization', () => {
+  describe('fromUTF8 basic latin optimization', () => {
     afterEach(() => {
       sinon.restore();
     });
@@ -989,7 +989,7 @@ describe('ByteUtils', () => {
       it('should not invoke Buffer.toString', () => {
         const buffer = Buffer.from('abcdef', 'utf8');
         const spy = sinon.spy(buffer, 'toString');
-        nodeJsByteUtils.toUTF8(buffer, 0, 6, false);
+        nodeJsByteUtils.fromUTF8(buffer, 0, 6, false);
         expect(spy).to.not.have.been.called;
       });
 
@@ -997,7 +997,7 @@ describe('ByteUtils', () => {
         const utf8Bytes = Buffer.from('abcdef', 'utf8');
         const buffer = new Uint8Array(utf8Bytes.buffer, utf8Bytes.byteOffset, utf8Bytes.byteLength);
         const spy = sinon.spy(TextDecoder.prototype, 'decode');
-        webByteUtils.toUTF8(buffer, 0, 6, false);
+        webByteUtils.fromUTF8(buffer, 0, 6, false);
         expect(spy).to.not.have.been.called;
       });
     });
