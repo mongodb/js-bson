@@ -35,20 +35,20 @@ export type ByteUtils = {
   fromNumberArray: (array: number[]) => Uint8Array;
   /** Create a Uint8Array from a base64 string */
   fromBase64: (base64: string) => Uint8Array;
-  /** Create a Uint8Array from a UTF8 string */
-  fromUTF8: (utf8: string) => Uint8Array;
+  /** Create UTF-8 bytes from a string */
+  toUTF8: (utf8: string) => Uint8Array;
   /** Create a base64 string from bytes */
   toBase64: (buffer: Uint8Array) => string;
-  /** **Legacy** binary strings are an outdated method of data transfer. Do not add public API support for interpreting this format */
-  fromISO88591: (codePoints: string) => Uint8Array;
-  /** **Legacy** binary strings are an outdated method of data transfer. Do not add public API support for interpreting this format */
-  toISO88591: (buffer: Uint8Array) => string;
+  /** **Legacy** binary strings are an outdated method of data transfer. Do not add public API support for interpreting this format. Creates ISO-8859-1 bytes from a string */
+  toISO88591: (codePoints: string) => Uint8Array;
+  /** **Legacy** binary strings are an outdated method of data transfer. Do not add public API support for interpreting this format. Creates a string from ISO-8859-1 bytes */
+  fromISO88591: (buffer: Uint8Array) => string;
   /** Create a Uint8Array from a hex string */
   fromHex: (hex: string) => Uint8Array;
   /** Create a lowercase hex string from bytes */
   toHex: (buffer: Uint8Array) => string;
-  /** Create a string from utf8 code units, fatal=true will throw an error if UTF-8 bytes are invalid, fatal=false will insert replacement characters */
-  toUTF8: (buffer: Uint8Array, start: number, end: number, fatal: boolean) => string;
+  /** Create a string from UTF-8 bytes, fatal=true will throw an error if UTF-8 bytes are invalid, fatal=false will insert replacement characters */
+  fromUTF8: (buffer: Uint8Array, start: number, end: number, fatal: boolean) => string;
   /** Get the utf8 code unit count from a string if it were to be transformed to utf8 */
   utf8ByteLength: (input: string) => number;
   /** Encode UTF8 bytes generated from `source` string into `destination` at byteOffset. Returns the number of bytes encoded. */

@@ -359,7 +359,7 @@ function deserializeObject(
       ? currentFrame !== null
         ? currentFrame.arrayIndex++
         : arrayIndex++
-      : ByteUtils.toUTF8(buffer, index, i, false);
+      : ByteUtils.fromUTF8(buffer, index, i, false);
 
     // shouldValidateKey is true if the key should be validated, false otherwise.
     // Within a nested frame the original code passed a collapsed boolean validation option,
@@ -396,7 +396,7 @@ function deserializeObject(
       ) {
         throw new BSONError('bad string length in bson');
       }
-      value = ByteUtils.toUTF8(buffer, index, index + stringSize - 1, shouldValidateKey);
+      value = ByteUtils.fromUTF8(buffer, index, index + stringSize - 1, shouldValidateKey);
       index = index + stringSize;
     } else if (elementType === constants.BSON_DATA_OID) {
       // ObjectId reads these 12 bytes from the wire buffer at this offset into its own fields
@@ -563,7 +563,7 @@ function deserializeObject(
       // If are at the end of the buffer there is a problem with the document
       if (i >= buffer.length) throw new BSONError('Bad BSON Document: illegal CString');
       // Return the C string
-      const source = ByteUtils.toUTF8(buffer, index, i, false);
+      const source = ByteUtils.fromUTF8(buffer, index, i, false);
       // Create the regexp
       index = i + 1;
 
@@ -576,7 +576,7 @@ function deserializeObject(
       // If are at the end of the buffer there is a problem with the document
       if (i >= buffer.length) throw new BSONError('Bad BSON Document: illegal CString');
       // Return the C string
-      const regExpOptions = ByteUtils.toUTF8(buffer, index, i, false);
+      const regExpOptions = ByteUtils.fromUTF8(buffer, index, i, false);
       index = i + 1;
 
       // For each option add the corresponding one for javascript
@@ -608,7 +608,7 @@ function deserializeObject(
       // If are at the end of the buffer there is a problem with the document
       if (i >= buffer.length) throw new BSONError('Bad BSON Document: illegal CString');
       // Return the C string
-      const source = ByteUtils.toUTF8(buffer, index, i, false);
+      const source = ByteUtils.fromUTF8(buffer, index, i, false);
       index = i + 1;
 
       // Get the start search index
@@ -620,7 +620,7 @@ function deserializeObject(
       // If are at the end of the buffer there is a problem with the document
       if (i >= buffer.length) throw new BSONError('Bad BSON Document: illegal CString');
       // Return the C string
-      const regExpOptions = ByteUtils.toUTF8(buffer, index, i, false);
+      const regExpOptions = ByteUtils.fromUTF8(buffer, index, i, false);
       index = i + 1;
 
       // Set the object
@@ -635,7 +635,7 @@ function deserializeObject(
       ) {
         throw new BSONError('bad string length in bson');
       }
-      const symbol = ByteUtils.toUTF8(buffer, index, index + stringSize - 1, shouldValidateKey);
+      const symbol = ByteUtils.fromUTF8(buffer, index, index + stringSize - 1, shouldValidateKey);
       value = promoteValues ? symbol : new BSONSymbol(symbol);
       index = index + stringSize;
     } else if (elementType === constants.BSON_DATA_TIMESTAMP) {
@@ -658,7 +658,7 @@ function deserializeObject(
       ) {
         throw new BSONError('bad string length in bson');
       }
-      const functionString = ByteUtils.toUTF8(
+      const functionString = ByteUtils.fromUTF8(
         buffer,
         index,
         index + stringSize - 1,
@@ -691,7 +691,7 @@ function deserializeObject(
       }
 
       // Javascript function
-      const functionString = ByteUtils.toUTF8(
+      const functionString = ByteUtils.fromUTF8(
         buffer,
         index,
         index + stringSize - 1,
@@ -747,7 +747,12 @@ function deserializeObject(
       )
         throw new BSONError('bad string length in bson');
       // Namespace
-      const namespace = ByteUtils.toUTF8(buffer, index, index + stringSize - 1, shouldValidateKey);
+      const namespace = ByteUtils.fromUTF8(
+        buffer,
+        index,
+        index + stringSize - 1,
+        shouldValidateKey
+      );
       // Update parse index position
       index = index + stringSize;
 
