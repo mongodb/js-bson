@@ -24,7 +24,8 @@ export class Int32 extends BSONValue {
   /**
    * Create an Int32 type
    *
-   * @param value - the number we want to represent as an int32.
+   * @param value - the number we want to represent as an int32. Strings are parsed with {@link Int32.fromString}.
+   * @throws BSONError if `value` is a string that is not representable as an Int32
    */
   constructor(value: number | string) {
     super();
@@ -32,7 +33,7 @@ export class Int32 extends BSONValue {
       value = value.valueOf();
     }
 
-    this.value = +value | 0;
+    this.value = typeof value === 'string' ? Int32.fromString(value).value : +value | 0;
   }
 
   /**

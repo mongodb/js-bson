@@ -22,15 +22,16 @@ export class Double extends BSONValue {
   /**
    * Create a Double type
    *
-   * @param value - the number we want to represent as a double.
+   * @param value - the number we want to represent as a double. Strings are parsed with {@link Double.fromString}.
+   * @throws BSONError if `value` is a string that is not representable as a Double
    */
-  constructor(value: number) {
+  constructor(value: number | string) {
     super();
     if ((value as unknown) instanceof Number) {
       value = value.valueOf();
     }
 
-    this.value = +value;
+    this.value = typeof value === 'string' ? Double.fromString(value).value : +value;
   }
 
   /**

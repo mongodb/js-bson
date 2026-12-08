@@ -33,6 +33,18 @@ describe('BSON Double Precision', function () {
           expect(new Double('1').valueOf()).to.equal(1);
           expect(new Double('-0.0').valueOf()).to.equal(-0);
         });
+
+        it('accepts NaN, Infinity and -Infinity', () => {
+          expect(new Double('NaN').valueOf()).to.be.NaN;
+          expect(new Double('Infinity').valueOf()).to.equal(Infinity);
+          expect(new Double('-Infinity').valueOf()).to.equal(-Infinity);
+        });
+
+        for (const input of ['abc', '', ' 1', '0x1', '1,5']) {
+          it(`throws a BSONError for '${input}'`, () => {
+            expect(() => new Double(input)).to.throw(BSON.BSONError);
+          });
+        }
       });
     });
 
