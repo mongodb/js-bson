@@ -1,61 +1,8 @@
-import { bsonType } from './bson_value';
+import { BSONValue, bsonType } from './bson_value';
 import { BSONError } from './error';
 import type { Int32 } from './int_32';
 import { Long } from './long';
 import { type InspectFn, defaultInspect } from './parser/utils';
-
-/**
- * @public
- * @deprecated This type is no longer used internally and will be removed in a future version.
- */
-export type TimestampOverrides =
-  // eslint-disable-next-line prettier/prettier
-  | '_bsontype'
-  | 'toExtendedJSON'
-  | 'fromExtendedJSON'
-  | 'inspect'
-  | typeof bsonType;
-
-/**
- * @public
- *
- * Inherited `Long` members surfaced on `Timestamp`.
- * When `Long` gains a new member: add it here if it should pass through, or
- * add a `@deprecated declare` line on the `Timestamp` class if it should be
- * surfaced as deprecated. Anything left unclassified is silently dropped from
- * the public type — preventing accidental behavioral bleed-through.
- */
-type TimestampKept =
-  | 'toBigInt'
-  | 'toString'
-  | 'compare'
-  | 'equals'
-  | 'eq'
-  | 'notEquals'
-  | 'neq'
-  | 'ne'
-  | 'lessThan'
-  | 'lt'
-  | 'lessThanOrEqual'
-  | 'lte'
-  | 'le'
-  | 'greaterThan'
-  | 'gt'
-  | 'greaterThanOrEqual'
-  | 'gte'
-  | 'ge';
-
-/** @public */
-export type LongWithoutOverrides = new (
-  low: unknown,
-  high?: number | boolean,
-  unsigned?: boolean
-) => {
-  [P in TimestampKept]: Long[P];
-};
-/** @public */
-export const LongWithoutOverridesClass: LongWithoutOverrides =
-  Long as unknown as LongWithoutOverrides;
 
 /** @public */
 export interface TimestampExtended {
@@ -65,13 +12,16 @@ export interface TimestampExtended {
   };
 }
 
+const UINT32_MAX = 0xffff_ffff;
+const UINT64_MAX = 0xffff_ffff_ffff_ffffn;
+
 /**
  * @public
  * @category BSONType
  *
  * A special type for _internal_ MongoDB use and is **not** associated with the regular Date type.
  */
-export class Timestamp extends LongWithoutOverridesClass {
+export class Timestamp extends BSONValue {
   get _bsontype(): 'Timestamp' {
     return 'Timestamp';
   }
@@ -79,31 +29,31 @@ export class Timestamp extends LongWithoutOverridesClass {
     return 'Timestamp';
   }
 
-  /**
-   * @deprecated Use `Long.MAX_UNSIGNED_VALUE` instead.
-   */
-  static readonly MAX_VALUE = Long.MAX_UNSIGNED_VALUE;
+  /** @internal */
+  private readonly _t: number;
+  /** @internal */
+  private readonly _i: number;
 
   /**
    * An incrementing ordinal for operations within a given second.
    */
   get i(): number {
-    return this.low >>> 0;
+    return this._i;
   }
 
   /**
    * A `time_t` value measuring seconds since the Unix epoch
    */
   get t(): number {
-    return this.high >>> 0;
+    return this._t;
   }
 
   /**
-   * @param int - A 64-bit bigint representing the Timestamp.
+   * @param int - A 64-bit bigint representing the Timestamp, from 0 to 2^64 - 1.
    */
   constructor(int: bigint);
   /**
-   * @param long - A 64-bit Long representing the Timestamp.
+   * @param long - A 64-bit Long representing the Timestamp. Its bits are read as an unsigned value.
    */
   constructor(long: Long);
   /**
@@ -111,12 +61,19 @@ export class Timestamp extends LongWithoutOverridesClass {
    */
   constructor(value: { t: number; i: number });
   constructor(low?: bigint | Long | { t: number | Int32; i: number | Int32 }) {
+    super();
     if (low == null) {
-      super(0, 0, true);
+      this._t = 0;
+      this._i = 0;
     } else if (typeof low === 'bigint') {
-      super(low, true);
+      if (low < 0n || low > UINT64_MAX) {
+        throw new BSONError('A Timestamp constructed from a bigint must be between 0 and 2^64 - 1');
+      }
+      this._t = Number(low >> 32n);
+      this._i = Number(low & 0xffff_ffffn);
     } else if (Long.isLong(low)) {
-      super(low.low, low.high, true);
+      this._t = low.high >>> 0;
+      this._i = low.low >>> 0;
     } else if (typeof low === 'object' && 't' in low && 'i' in low) {
       if (typeof low.t !== 'number' && (typeof low.t !== 'object' || low.t._bsontype !== 'Int32')) {
         throw new BSONError('Timestamp constructed from { t, i } must provide t as a number');
@@ -132,18 +89,19 @@ export class Timestamp extends LongWithoutOverridesClass {
       if (i < 0 || Number.isNaN(i)) {
         throw new BSONError('Timestamp constructed from { t, i } must provide a positive i');
       }
-      if (t > 0xffff_ffff) {
+      if (t > UINT32_MAX) {
         throw new BSONError(
           'Timestamp constructed from { t, i } must provide t equal or less than uint32 max'
         );
       }
-      if (i > 0xffff_ffff) {
+      if (i > UINT32_MAX) {
         throw new BSONError(
           'Timestamp constructed from { t, i } must provide i equal or less than uint32 max'
         );
       }
 
-      super(i, t, true);
+      this._t = t;
+      this._i = i;
     } else {
       throw new BSONError(
         'A Timestamp can only be constructed with: bigint, Long, or { t: number; i: number }'
@@ -151,27 +109,120 @@ export class Timestamp extends LongWithoutOverridesClass {
     }
   }
 
+  /**
+   * Compares this Timestamp with another one, by `t` and then by `i`.
+   *
+   * @returns -1 if this is less than `other`, 0 if they are equal, 1 if this is greater than `other`
+   */
+  compare(other: Timestamp): 0 | 1 | -1 {
+    if (other == null || other._bsontype !== 'Timestamp') {
+      throw new BSONError('A Timestamp can only be compared with another Timestamp');
+    }
+    if (this._t !== other._t) return this._t > other._t ? 1 : -1;
+    if (this._i !== other._i) return this._i > other._i ? 1 : -1;
+    return 0;
+  }
+
+  /** Returns whether this Timestamp is equal to the given one. */
+  equals(other: Timestamp): boolean {
+    return this.compare(other) === 0;
+  }
+
+  /** This is an alias of {@link Timestamp.equals} */
+  eq(other: Timestamp): boolean {
+    return this.equals(other);
+  }
+
+  /** Returns whether this Timestamp is not equal to the given one. */
+  notEquals(other: Timestamp): boolean {
+    return !this.equals(other);
+  }
+
+  /** This is an alias of {@link Timestamp.notEquals} */
+  neq(other: Timestamp): boolean {
+    return this.notEquals(other);
+  }
+
+  /** This is an alias of {@link Timestamp.notEquals} */
+  ne(other: Timestamp): boolean {
+    return this.notEquals(other);
+  }
+
+  /** Returns whether this Timestamp is less than the given one. */
+  lessThan(other: Timestamp): boolean {
+    return this.compare(other) < 0;
+  }
+
+  /** This is an alias of {@link Timestamp.lessThan} */
+  lt(other: Timestamp): boolean {
+    return this.lessThan(other);
+  }
+
+  /** Returns whether this Timestamp is less than or equal to the given one. */
+  lessThanOrEqual(other: Timestamp): boolean {
+    return this.compare(other) <= 0;
+  }
+
+  /** This is an alias of {@link Timestamp.lessThanOrEqual} */
+  lte(other: Timestamp): boolean {
+    return this.lessThanOrEqual(other);
+  }
+
+  /** This is an alias of {@link Timestamp.lessThanOrEqual} */
+  le(other: Timestamp): boolean {
+    return this.lessThanOrEqual(other);
+  }
+
+  /** Returns whether this Timestamp is greater than the given one. */
+  greaterThan(other: Timestamp): boolean {
+    return this.compare(other) > 0;
+  }
+
+  /** This is an alias of {@link Timestamp.greaterThan} */
+  gt(other: Timestamp): boolean {
+    return this.greaterThan(other);
+  }
+
+  /** Returns whether this Timestamp is greater than or equal to the given one. */
+  greaterThanOrEqual(other: Timestamp): boolean {
+    return this.compare(other) >= 0;
+  }
+
+  /** This is an alias of {@link Timestamp.greaterThanOrEqual} */
+  gte(other: Timestamp): boolean {
+    return this.greaterThanOrEqual(other);
+  }
+
+  /** This is an alias of {@link Timestamp.greaterThanOrEqual} */
+  ge(other: Timestamp): boolean {
+    return this.greaterThanOrEqual(other);
+  }
+
+  /** Returns the 64 bits of this Timestamp (`t` in the high 32 bits and `i` in the low 32 bits) as an unsigned bigint. */
+  toBigInt(): bigint {
+    return (BigInt(this._t) << 32n) | BigInt(this._i);
+  }
+
+  /** Returns the 64 bits of this Timestamp as an unsigned Long. */
+  toLong(): Long {
+    return Long.fromBits(this._i | 0, this._t | 0, true);
+  }
+
+  /**
+   * Returns the 64 bits of this Timestamp as an unsigned integer string.
+   *
+   * @param radix - the radix of the string (2-36), defaults to 10
+   */
+  toString(radix?: number): string {
+    radix = radix || 10;
+    if (radix < 2 || 36 < radix) throw new BSONError('radix');
+    return this.toBigInt().toString(radix);
+  }
+
   toJSON(): { $timestamp: string } {
     return {
-      // eslint-disable-next-line @typescript-eslint/no-base-to-string
       $timestamp: this.toString()
     };
-  }
-
-  /**
-   * Returns a Timestamp represented by the given (32-bit) integer value.
-   * @deprecated Stores `value` in the low 32 bits (increment), leaving t = 0. Use `new Timestamp({ t, i })` or `Timestamp.fromBits(lowBits, highBits)` for explicit construction.
-   */
-  static fromInt(value: number): Timestamp {
-    return new Timestamp(Long.fromInt(value, true));
-  }
-
-  /**
-   * Returns a Timestamp representing the given number value, provided that it is a finite number. Otherwise, zero is returned.
-   * @deprecated Splits `value` across (t, i) as a uint64; the result rarely matches user intent. Use `new Timestamp({ t, i })` or `Timestamp.fromBits(lowBits, highBits)` for explicit construction.
-   */
-  static fromNumber(value: number): Timestamp {
-    return new Timestamp(Long.fromNumber(value, true));
   }
 
   /**
@@ -217,115 +268,4 @@ export class Timestamp extends LongWithoutOverridesClass {
     const i = inspect(this.i, options);
     return `new Timestamp({ t: ${t}, i: ${i} })`;
   }
-
-  // ********************
-  // **** DEPRECATED ****
-  // ********************
-  // Declare used to avoid runtime effects for field declaration.
-  // See: https://www.typescriptlang.org/docs/handbook/2/classes.html#type-only-field-declarations
-
-  // Arithmetic
-  /** @deprecated Not applicable to Timestamp; Timestamp is not intended to be used as a Long. */
-  declare add: Long['add'];
-  /** @deprecated Not applicable to Timestamp; Timestamp is not intended to be used as a Long. */
-  declare subtract: Long['subtract'];
-  /** @deprecated Not applicable to Timestamp; Timestamp is not intended to be used as a Long. */
-  declare sub: Long['sub'];
-  /** @deprecated Not applicable to Timestamp; Timestamp is not intended to be used as a Long. */
-  declare multiply: Long['multiply'];
-  /** @deprecated Not applicable to Timestamp; Timestamp is not intended to be used as a Long. */
-  declare mul: Long['mul'];
-  /** @deprecated Not applicable to Timestamp; Timestamp is not intended to be used as a Long. */
-  declare divide: Long['divide'];
-  /** @deprecated Not applicable to Timestamp; Timestamp is not intended to be used as a Long. */
-  declare div: Long['div'];
-  /** @deprecated Not applicable to Timestamp; Timestamp is not intended to be used as a Long. */
-  declare modulo: Long['modulo'];
-  /** @deprecated Not applicable to Timestamp; Timestamp is not intended to be used as a Long. */
-  declare mod: Long['mod'];
-  /** @deprecated Not applicable to Timestamp; Timestamp is not intended to be used as a Long. */
-  declare rem: Long['rem'];
-  /** @deprecated Not applicable to Timestamp as the underlying Long is always unsigned. */
-  declare negate: Long['negate'];
-  /** @deprecated Not applicable to Timestamp as the underlying Long is always unsigned. */
-  declare neg: Long['neg'];
-
-  // Bitwise / shifts
-  /** @deprecated Not applicable to Timestamp; Timestamp is not intended to be used as a Long. */
-  declare and: Long['and'];
-  /** @deprecated Not applicable to Timestamp; Timestamp is not intended to be used as a Long. */
-  declare or: Long['or'];
-  /** @deprecated Not applicable to Timestamp; Timestamp is not intended to be used as a Long. */
-  declare xor: Long['xor'];
-  /** @deprecated Not applicable to Timestamp; Timestamp is not intended to be used as a Long. */
-  declare not: Long['not'];
-  /** @deprecated Not applicable to Timestamp; Timestamp is not intended to be used as a Long. */
-  declare shiftLeft: Long['shiftLeft'];
-  /** @deprecated Not applicable to Timestamp; Timestamp is not intended to be used as a Long. */
-  declare shl: Long['shl'];
-  /** @deprecated Not applicable to Timestamp; Timestamp is not intended to be used as a Long. */
-  declare shiftRight: Long['shiftRight'];
-  /** @deprecated Not applicable to Timestamp; Timestamp is not intended to be used as a Long. */
-  declare shr: Long['shr'];
-  /** @deprecated Not applicable to Timestamp; Timestamp is not intended to be used as a Long. */
-  declare shiftRightUnsigned: Long['shiftRightUnsigned'];
-  /** @deprecated Not applicable to Timestamp; Timestamp is not intended to be used as a Long. */
-  declare shr_u: Long['shr_u'];
-  /** @deprecated Not applicable to Timestamp; Timestamp is not intended to be used as a Long. */
-  declare shru: Long['shru'];
-
-  // Signing
-  /** @deprecated Not applicable to Timestamp as the underlying Long is always unsigned. */
-  declare toSigned: Long['toSigned'];
-  /** @deprecated Not applicable to Timestamp as the underlying Long is always unsigned (this is a no-op). */
-  declare toUnsigned: Long['toUnsigned'];
-  /** @deprecated Not applicable to Timestamp as the underlying Long is always unsigned (is always false). */
-  declare isNegative: Long['isNegative'];
-  /** @deprecated Not applicable to Timestamp as the underlying Long is always unsigned (is always true). */
-  declare isPositive: Long['isPositive'];
-  /** @deprecated Not applicable to Timestamp as the underlying Long is always unsigned (is always true). */
-  declare unsigned: Long['unsigned'];
-
-  // Conversion
-  /** @deprecated Not applicable to Timestamp; use `.t` for seconds since the Unix epoch, or `.i` for the increment ordinal. */
-  declare toInt: Long['toInt'];
-  /** @deprecated Not applicable to Timestamp; use `.t` for seconds since the Unix epoch, or `.i` for the increment ordinal. */
-  declare toNumber: Long['toNumber'];
-  /** @deprecated Not applicable to Timestamp; use `.t` for seconds since the Unix epoch, or `.i` for the increment ordinal. */
-  declare toBytes: Long['toBytes'];
-  /** @deprecated Not applicable to Timestamp; use `.t` for seconds since the Unix epoch, or `.i` for the increment ordinal. */
-  declare toBytesLE: Long['toBytesLE'];
-  /** @deprecated Not applicable to Timestamp; use `.t` for seconds since the Unix epoch, or `.i` for the increment ordinal. */
-  declare toBytesBE: Long['toBytesBE'];
-
-  // Other
-  /** @deprecated Incompatible with Timestamp: returns a signed integer, but Timestamp is always unsigned. Use `.t` for seconds since the Unix epoch. */
-  declare getHighBits: Long['getHighBits'];
-  /** @deprecated Not applicable to Timestamp; use `.t` for seconds since the Unix epoch. */
-  declare getHighBitsUnsigned: Long['getHighBitsUnsigned'];
-  /** @deprecated Incompatible with Timestamp: returns a signed integer, but Timestamp is always unsigned. Use `.i` for the increment ordinal. */
-  declare getLowBits: Long['getLowBits'];
-  /** @deprecated Not applicable to Timestamp; use `.i` for the increment ordinal. */
-  declare getLowBitsUnsigned: Long['getLowBitsUnsigned'];
-
-  /** @deprecated Not applicable to Timestamp; use `.i` instead. */
-  declare low: Long['low'];
-  /** @deprecated Not applicable to Timestamp; use `.t` instead. */
-  declare high: Long['high'];
-
-  /** @deprecated Use .compare() for general comparison, or .equals(), .lessThan(), .greaterThan() for specific cases. */
-  declare comp: Long['comp'];
-  /** @deprecated Compare `.t` and `.i` against `0` explicitly. */
-  declare isZero: Long['isZero'];
-  /** @deprecated Compare `.t` and `.i` against `0` explicitly. */
-  declare eqz: Long['eqz'];
-
-  /** @deprecated Not applicable to Timestamp. Use the bsonType symbol or _bsontype === 'Timestamp' to identify a Timestamp. */
-  declare __isLong__: Long['__isLong__'];
-  /** @deprecated Not applicable to Timestamp. */
-  declare getNumBitsAbs: Long['getNumBitsAbs'];
-  /** @deprecated Not applicable to Timestamp; tests parity of the increment only. */
-  declare isEven: Long['isEven'];
-  /** @deprecated Not applicable to Timestamp; tests parity of the increment only. */
-  declare isOdd: Long['isOdd'];
 }

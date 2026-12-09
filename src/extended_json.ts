@@ -342,7 +342,14 @@ const BSON_TYPE_MAPPINGS = {
   ObjectId: (o: ObjectId) => new ObjectId(o),
   BSONRegExp: (o: BSONRegExp) => new BSONRegExp(o.pattern, o.options),
   BSONSymbol: (o: BSONSymbol) => new BSONSymbol(o.value),
-  Timestamp: (o: Timestamp) => Timestamp.fromBits(o.low, o.high)
+  Timestamp: (o: Timestamp) =>
+    // objects from a bson version where Timestamp was a Long only have `low` and `high`
+    typeof o.t === 'number' && typeof o.i === 'number'
+      ? new Timestamp({ t: o.t, i: o.i })
+      : Timestamp.fromBits(
+          (o as unknown as { low: number }).low,
+          (o as unknown as { high: number }).high
+        )
 } as const;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
