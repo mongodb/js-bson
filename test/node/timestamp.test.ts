@@ -280,6 +280,15 @@ describe('Timestamp', () => {
       expect(timestamp.toExtendedJSON()).to.deep.equal({ $timestamp: { t: input.t, i: input.i } });
     });
 
+    it('truncates a fractional t and i', () => {
+      const timestamp = new BSON.Timestamp({ t: 1.5, i: 2.9 });
+      expect(timestamp.t).to.equal(1);
+      expect(timestamp.i).to.equal(2);
+      expect(timestamp.toBigInt()).to.equal((1n << 32n) | 2n);
+      expect(timestamp.toString()).to.equal(((1n << 32n) | 2n).toString());
+      expect(BSON.deserialize(BSON.serialize({ a: timestamp })).a.equals(timestamp)).to.be.true;
+    });
+
     it('accepts { t, i } object as input and coerce to integer', () => {
       const input = { t: new BSON.Int32(89), i: new BSON.Int32(144) };
       // @ts-expect-error We do not advertise support for Int32 in the constructor of Timestamp

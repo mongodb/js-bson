@@ -100,8 +100,9 @@ export class Timestamp extends BSONValue {
         );
       }
 
-      this._t = t;
-      this._i = i;
+      // Fractions are truncated, the same way the 32 bit fields of the BSON value are written
+      this._t = t >>> 0;
+      this._i = i >>> 0;
     } else {
       throw new BSONError(
         'A Timestamp can only be constructed with: bigint, Long, or { t: number; i: number }'
