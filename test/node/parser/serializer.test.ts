@@ -187,10 +187,7 @@ describe('serialize()', () => {
 
     it('serializes it as Code when serializeFunctions is set', () => {
       const bytes = BSON.serialize({ f: () => 1 }, { serializeFunctions: true });
-      expect(BSON.deserialize(bytes, { evalFunctions: false })).to.have.nested.property(
-        'f._bsontype',
-        'Code'
-      );
+      expect(BSON.deserialize(bytes)).to.have.nested.property('f._bsontype', 'Code');
     });
   });
 
