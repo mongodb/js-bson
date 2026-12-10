@@ -200,6 +200,48 @@ describe('Timestamp', () => {
     });
   });
 
+  describe('static fromBits()', () => {
+    it('takes the low bits as i and the high bits as t', () => {
+      const timestamp = Timestamp.fromBits(2, 1);
+      expect(timestamp.t).to.equal(1);
+      expect(timestamp.i).to.equal(2);
+    });
+
+    it('accepts the uint32 max for both', () => {
+      const timestamp = Timestamp.fromBits(0xffff_ffff, 0xffff_ffff);
+      expect(timestamp.toBigInt()).to.equal(0xffff_ffff_ffff_ffffn);
+    });
+
+    it('throws on a negative value', () => {
+      expect(() => Timestamp.fromBits(-1, 0)).to.throw(BSON.BSONError);
+      expect(() => Timestamp.fromBits(0, -1)).to.throw(BSON.BSONError);
+    });
+  });
+
+  describe('static fromString()', () => {
+    it('parses a decimal string', () => {
+      const timestamp = Timestamp.fromString('4294967297', 10);
+      expect(timestamp.t).to.equal(1);
+      expect(timestamp.i).to.equal(1);
+    });
+
+    it('parses the uint64 max in decimal and in hex', () => {
+      expect(Timestamp.fromString('18446744073709551615', 10).toBigInt()).to.equal(
+        0xffff_ffff_ffff_ffffn
+      );
+      expect(Timestamp.fromString('ffffffffffffffff', 16).toBigInt()).to.equal(
+        0xffff_ffff_ffff_ffffn
+      );
+    });
+
+    it('round trips with toString() for a radix', () => {
+      const timestamp = new Timestamp({ t: 0x8000_0000, i: 0x1234_5678 });
+      for (const radix of [2, 8, 10, 16, 36]) {
+        expect(Timestamp.fromString(timestamp.toString(radix), radix).equals(timestamp)).to.be.true;
+      }
+    });
+  });
+
   describe('serialization', () => {
     const inputs = [
       { t: 0, i: 0 },
