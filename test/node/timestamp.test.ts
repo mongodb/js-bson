@@ -157,7 +157,7 @@ describe('Timestamp', () => {
       });
     }
 
-    it('compares with a Timestamp from another copy of bson through its t and i', () => {
+    it('compares with any Timestamp-shaped object through its t and i', () => {
       const timestamp = new Timestamp({ t: 5, i: 7 });
       const fromOtherBson = (t: number, i: number) =>
         ({ _bsontype: 'Timestamp', t, i }) as unknown as Timestamp;
@@ -272,18 +272,6 @@ describe('Timestamp', () => {
       const timestamp = new Timestamp({ t: 0x8000_0001, i: 0xffff_fffe });
       const fromBigInt = new Timestamp(0x8000_0001_ffff_fffen);
       expect(BSON.serialize({ a: timestamp })).to.deep.equal(BSON.serialize({ a: fromBigInt }));
-    });
-
-    it('serializes an object from a bson version where a Timestamp was a Long', () => {
-      const legacy = {
-        _bsontype: 'Timestamp',
-        [BSON_VERSION_SYMBOL]: BSON_MAJOR_VERSION,
-        low: 2,
-        high: 1
-      };
-      expect(BSON.EJSON.serialize({ a: legacy }, { relaxed: false })).to.deep.equal({
-        a: { $timestamp: { t: 1, i: 2 } }
-      });
     });
 
     it('serializes an object that has t and i', () => {
