@@ -530,6 +530,54 @@ describe('Extended JSON', function () {
     });
   });
 
+  describe('null bytes in field names', () => {
+    const message = /BSON Document field names cannot contain null bytes/;
+
+    for (const relaxed of [true, false]) {
+      for (const legacy of [true, false]) {
+        const options = { relaxed, legacy };
+
+        context(`when options are ${JSON.stringify(options)}`, () => {
+          it('stringify throws for a top level key', () => {
+            expect(() => EJSON.stringify({ 'a\x00': 1 }, options)).to.throw(BSONError, message);
+          });
+
+          it('stringify throws for a key that starts with a null byte', () => {
+            expect(() => EJSON.stringify({ '\x00a': 1 }, options)).to.throw(BSONError, message);
+          });
+
+          it('stringify throws for a nested key', () => {
+            expect(() => EJSON.stringify({ a: { b: [{ 'c\x00': 1 }] } }, options)).to.throw(
+              BSONError,
+              message
+            );
+          });
+
+          it('stringify throws for a key in Code scope', () => {
+            const code = new Code('function () {}', { 'a\x00': 1 });
+            expect(() => EJSON.stringify({ code }, options)).to.throw(BSONError, message);
+          });
+
+          it('serialize throws for a key with a null byte', () => {
+            expect(() => EJSON.serialize({ 'a\x00': 1 }, options)).to.throw(BSONError, message);
+          });
+        });
+      }
+    }
+
+    it('includes the offending key in the error message', () => {
+      expect(() => EJSON.stringify({ 'a\x00': 1 })).to.throw(BSONError, '"a\\u0000"');
+    });
+
+    it('stringify accepts keys without null bytes', () => {
+      expect(EJSON.stringify({ a: 1, 'b.c': { $d: 2 } })).to.equal('{"a":1,"b.c":{"$d":2}}');
+    });
+
+    it('stringify accepts null bytes in values', () => {
+      expect(EJSON.stringify({ a: 'b\x00' })).to.equal('{"a":"b\\u0000"}');
+    });
+  });
+
   describe('UUID stringify', () => {
     const uuid = new UUID();
     const stringifiedPlainUUID = EJSON.stringify({ u: uuid });
