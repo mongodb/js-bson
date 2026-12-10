@@ -119,8 +119,11 @@ export class Timestamp extends BSONValue {
     if (other == null || other._bsontype !== 'Timestamp') {
       throw new BSONError('A Timestamp can only be compared with another Timestamp');
     }
-    if (this._t !== other._t) return this._t > other._t ? 1 : -1;
-    if (this._i !== other._i) return this._i > other._i ? 1 : -1;
+    // `other` can come from another copy of bson, so it is read through the public `t` and `i`
+    const t = other.t;
+    const i = other.i;
+    if (this._t !== t) return this._t > t ? 1 : -1;
+    if (this._i !== i) return this._i > i ? 1 : -1;
     return 0;
   }
 

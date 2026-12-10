@@ -157,6 +157,18 @@ describe('Timestamp', () => {
       });
     }
 
+    it('compares with a Timestamp from another copy of bson through its t and i', () => {
+      const timestamp = new Timestamp({ t: 5, i: 7 });
+      const fromOtherBson = (t: number, i: number) =>
+        ({ _bsontype: 'Timestamp', t, i }) as unknown as Timestamp;
+
+      expect(timestamp.compare(fromOtherBson(5, 7))).to.equal(0);
+      expect(timestamp.equals(fromOtherBson(5, 7))).to.be.true;
+      expect(timestamp.compare(fromOtherBson(5, 8))).to.equal(-1);
+      expect(timestamp.compare(fromOtherBson(4, 9))).to.equal(1);
+      expect(timestamp.greaterThan(fromOtherBson(5, 6))).to.be.true;
+    });
+
     it('throws when compared with something that is not a Timestamp', () => {
       const timestamp = new Timestamp({ t: 1, i: 1 });
       // @ts-expect-error: only a Timestamp can be compared with a Timestamp
