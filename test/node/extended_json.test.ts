@@ -530,6 +530,27 @@ describe('Extended JSON', function () {
     });
   });
 
+  describe('symbol values', () => {
+    const message = 'Unrecognized JS type: symbol';
+
+    it('stringify throws for an object property', () => {
+      expect(() => EJSON.stringify({ _id: Symbol('abc') })).to.throw(BSONError, message);
+    });
+
+    it('stringify throws for a nested property and an array element', () => {
+      expect(() => EJSON.stringify({ a: { b: Symbol('abc') } })).to.throw(BSONError, message);
+      expect(() => EJSON.stringify({ a: [Symbol('abc')] })).to.throw(BSONError, message);
+    });
+
+    it('serialize throws for an object property', () => {
+      expect(() => EJSON.serialize({ _id: Symbol('abc') })).to.throw(BSONError, message);
+    });
+
+    it('stringify throws for a symbol at the root', () => {
+      expect(() => EJSON.stringify(Symbol('abc'))).to.throw(BSONError, message);
+    });
+  });
+
   describe('UUID stringify', () => {
     const uuid = new UUID();
     const stringifiedPlainUUID = EJSON.stringify({ u: uuid });
