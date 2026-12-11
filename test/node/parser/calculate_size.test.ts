@@ -48,6 +48,13 @@ describe('calculateSize()', () => {
         'Unrecognized JS type: symbol'
       );
     });
+
+    it('includes the key of the symbol value in the error', function () {
+      expect(() => BSON.calculateObjectSize({ a: { b: Symbol('abc') } })).to.throw(
+        BSON.BSONError,
+        'Unrecognized JS type: symbol (key: b)'
+      );
+    });
   });
 
   describe('when given an Int32 value with a single character key', function () {

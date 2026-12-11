@@ -274,6 +274,6 @@ function calculateElementSize(
     case 'bigint':
       return ByteUtils.utf8ByteLength(name) + 1 + (8 + 1);
     default:
-      throw new BSONError(`Unrecognized JS type: ${typeof value}`);
+      throw new BSONError(`Unrecognized JS type: ${typeof value} (key: ${name})`);
   }
 }

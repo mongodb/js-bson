@@ -745,7 +745,7 @@ export function serializeInto(
         index = serializeFunction(buffer, key, value, index);
       }
     } else {
-      throw new BSONError(`Unrecognized JS type: ${type}`);
+      throw new BSONError(`Unrecognized JS type: ${type} (key: ${key})`);
     }
   }
 

@@ -142,6 +142,13 @@ describe('serialize()', () => {
       expect(() => BSON.serialize({ a: { b: Symbol('abc') } })).to.throw(BSON.BSONError, message);
     });
 
+    it('includes the key of the symbol value in the error', () => {
+      expect(() => BSON.serialize({ a: { b: Symbol('abc') } })).to.throw(
+        BSON.BSONError,
+        `${message} (key: b)`
+      );
+    });
+
     it('throws for an array element', () => {
       expect(() => BSON.serialize({ a: [1, Symbol('abc')] })).to.throw(BSON.BSONError, message);
     });
