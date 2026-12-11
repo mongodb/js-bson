@@ -14,6 +14,7 @@ export interface TimestampExtended {
 
 const UINT32_MAX = 0xffff_ffff;
 const UINT64_MAX = 0xffff_ffff_ffff_ffffn;
+const INT64_MIN = -0x8000_0000_0000_0000n;
 
 /**
  * @public
@@ -49,7 +50,8 @@ export class Timestamp extends BSONValue {
   }
 
   /**
-   * @param int - A 64-bit bigint representing the Timestamp, from 0 to 2^64 - 1.
+   * @param int - A 64-bit bigint representing the Timestamp, from -2^63 to 2^64 - 1.
+   * A signed value is read as unsigned bits, the same way a signed `Long` is.
    */
   constructor(int: bigint);
   /**
@@ -66,11 +68,14 @@ export class Timestamp extends BSONValue {
       this._t = 0;
       this._i = 0;
     } else if (typeof low === 'bigint') {
-      if (low < 0n || low > UINT64_MAX) {
-        throw new BSONError('A Timestamp constructed from a bigint must be between 0 and 2^64 - 1');
+      if (low < INT64_MIN || low > UINT64_MAX) {
+        throw new BSONError(
+          'A Timestamp constructed from a bigint must be between -2^63 and 2^64 - 1'
+        );
       }
-      this._t = Number(low >> 32n);
-      this._i = Number(low & 0xffff_ffffn);
+      const unsigned = BigInt.asUintN(64, low);
+      this._t = Number(unsigned >> 32n);
+      this._i = Number(unsigned & 0xffff_ffffn);
     } else if (Long.isLong(low)) {
       this._t = low.high >>> 0;
       this._i = low.low >>> 0;

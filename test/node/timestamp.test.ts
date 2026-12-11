@@ -294,14 +294,39 @@ describe('Timestamp', () => {
         expect(new Timestamp(0xffff_ffff_ffff_ffffn).toBigInt()).to.equal(0xffff_ffff_ffff_ffffn);
       });
 
-      it('throws on a negative bigint', () => {
-        expect(() => new Timestamp(-1n)).to.throw(BSON.BSONError, /between 0 and 2\^64 - 1/);
+      it('reads a negative bigint as unsigned bits, like a signed Long', () => {
+        expect(new Timestamp(-1n).toBigInt()).to.equal(0xffff_ffff_ffff_ffffn);
+        expect(new Timestamp(-1n).toExtendedJSON()).to.deep.equal({
+          $timestamp: { t: 0xffff_ffff, i: 0xffff_ffff }
+        });
+        expect(new Timestamp(-1n).toBigInt()).to.equal(
+          new Timestamp(BSON.Long.fromNumber(-1)).toBigInt()
+        );
+      });
+
+      it('accepts the int64 minimum', () => {
+        expect(new Timestamp(-0x8000_0000_0000_0000n).toBigInt()).to.equal(0x8000_0000_0000_0000n);
+      });
+
+      it('reads the signed result of getBigInt64 as the same Timestamp as getBigUint64', () => {
+        const bytes = new Uint8Array([0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0x80]);
+        const view = new DataView(bytes.buffer);
+        expect(new Timestamp(view.getBigInt64(0, true)).toBigInt()).to.equal(
+          new Timestamp(view.getBigUint64(0, true)).toBigInt()
+        );
+      });
+
+      it('throws on a bigint below the int64 minimum', () => {
+        expect(() => new Timestamp(-0x8000_0000_0000_0000n - 1n)).to.throw(
+          BSON.BSONError,
+          /between -2\^63 and 2\^64 - 1/
+        );
       });
 
       it('throws on a bigint above the uint64 max', () => {
         expect(() => new Timestamp(0xffff_ffff_ffff_ffffn + 1n)).to.throw(
           BSON.BSONError,
-          /between 0 and 2\^64 - 1/
+          /between -2\^63 and 2\^64 - 1/
         );
       });
     });
