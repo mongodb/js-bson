@@ -25,10 +25,16 @@ export type NumberUtils = {
   getInt32LE: (source: Uint8Array, offset: number) => number;
   getUint32LE: (source: Uint8Array, offset: number) => number;
   getUint32BE: (source: Uint8Array, offset: number) => number;
+  /**
+   * Parses a signed int64 at offset. Throws a `BSONError` if out of bounds.
+   */
   getBigInt64LE: (source: Uint8Array, offset: number) => bigint;
   getFloat64LE: (source: Uint8Array, offset: number) => number;
   setInt32BE: (destination: Uint8Array, offset: number, value: number) => 4;
   setInt32LE: (destination: Uint8Array, offset: number, value: number) => 4;
+  /**
+   * Reads a signed int64 at offset. Throws a `BSONError` if out of bounds.
+   */
   setBigInt64LE: (destination: Uint8Array, offset: number, value: bigint) => 8;
   setFloat64LE: (destination: Uint8Array, offset: number, value: number) => 8;
 };

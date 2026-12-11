@@ -109,13 +109,9 @@ describe('NumberUtils', () => {
     });
 
     it('throws if offset is out of bounds', () => {
-      let thrownError: unknown;
-      try {
-        NumberUtils.getBigInt64LE(b(0, 0, 0, 0, 0, 0, 0, 1), 4);
-      } catch (error) {
-        thrownError = error;
-      }
-      expect(BSONError.isBSONError(thrownError)).to.be.true;
+      expect(() => NumberUtils.getBigInt64LE(b(0, 0, 0, 0, 0, 0, 0, 1), 4))
+        .to.throw(BSONError)
+        .that.satisfies(BSONError.isBSONError);
     });
   });
 
