@@ -131,6 +131,73 @@ describe('serialize()', () => {
     }
   });
 
+  describe('when a value is a symbol', () => {
+    const message = 'Unrecognized JS type: symbol';
+
+    it('throws for an object property', () => {
+      expect(() => BSON.serialize({ _id: Symbol('abc') })).to.throw(BSON.BSONError, message);
+    });
+
+    it('throws for a nested object property', () => {
+      expect(() => BSON.serialize({ a: { b: Symbol('abc') } })).to.throw(BSON.BSONError, message);
+    });
+
+    it('includes the key of the symbol value in the error', () => {
+      expect(() => BSON.serialize({ a: { b: Symbol('abc') } })).to.throw(
+        BSON.BSONError,
+        `${message} (key: b)`
+      );
+    });
+
+    it('throws for an array element', () => {
+      expect(() => BSON.serialize({ a: [1, Symbol('abc')] })).to.throw(BSON.BSONError, message);
+    });
+
+    it('throws for a Map value', () => {
+      expect(() => BSON.serialize(new Map([['a', Symbol('abc')]]))).to.throw(
+        BSON.BSONError,
+        message
+      );
+    });
+
+    it('throws for a value in a Code scope', () => {
+      const code = new BSON.Code('function () {}', { a: Symbol('abc') });
+      expect(() => BSON.serialize({ code })).to.throw(BSON.BSONError, message);
+    });
+
+    it('throws when ignoreUndefined is set', () => {
+      expect(() => BSON.serialize({ a: Symbol('abc') }, { ignoreUndefined: true })).to.throw(
+        BSON.BSONError,
+        message
+      );
+    });
+
+    it('throws when serializeFunctions is set', () => {
+      expect(() => BSON.serialize({ a: Symbol('abc') }, { serializeFunctions: true })).to.throw(
+        BSON.BSONError,
+        message
+      );
+    });
+
+    it('does not throw for a symbol key, which is not an own enumerable string key', () => {
+      expect(BSON.deserialize(BSON.serialize({ a: 1, [Symbol('abc')]: 2 }))).to.deep.equal({
+        a: 1
+      });
+    });
+  });
+
+  describe('when a value is a function', () => {
+    it('skips it when serializeFunctions is not set', () => {
+      const bytes = BSON.serialize({ a: 1, f: () => 1 });
+      expect(BSON.deserialize(bytes)).to.deep.equal({ a: 1 });
+    });
+
+    it('serializes it as Code when serializeFunctions is set', () => {
+      const bytes = BSON.serialize({ f: () => 1 }, { serializeFunctions: true });
+      expect(BSON.deserialize(bytes)).to.have.nested.property('f._bsontype', 'Code');
+    });
+  });
+
   describe('validates input types', () => {
     it('does not permit arrays as the root input', () => {
       expect(() => BSON.serialize([])).to.throw(/does not support an array/);

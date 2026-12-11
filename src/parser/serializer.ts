@@ -740,8 +740,12 @@ export function serializeInto(
       } else if (typeof value._bsontype !== 'undefined') {
         throw new BSONError(`Unrecognized or invalid _bsontype: ${String(value._bsontype)}`);
       }
-    } else if (type === 'function' && serializeFunctions) {
-      index = serializeFunction(buffer, key, value, index);
+    } else if (type === 'function') {
+      if (serializeFunctions) {
+        index = serializeFunction(buffer, key, value, index);
+      }
+    } else {
+      throw new BSONError(`Unrecognized JS type: ${type} (key: ${key})`);
     }
   }
 
