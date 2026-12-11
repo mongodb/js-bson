@@ -5,7 +5,7 @@ set -o errexit  # Exit the script with error if any of the commands fail
 ## a nodejs major version (i.e., 16)
 ## 'latest'
 ## a full nodejs version, in the format v<major>.<minor>.patch
-export NODE_LTS_VERSION=${NODE_LTS_VERSION:-20.19.0}
+export NODE_LTS_VERSION=${NODE_LTS_VERSION:-22.24.0}
 # Use the npm bundled with the installed Node.js release instead of upgrading to
 # npm@latest. The bundled npm is version-matched to the Node release; upgrading to
 # npm@latest (currently 12) breaks `npm install` of git dependencies (EALLOWGIT).

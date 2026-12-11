@@ -135,20 +135,12 @@ functions:
         args:
           - .evergreen/run-spec-benchmarks.sh
 tasks:
-  - name: node-tests-v20
-    tags: ["node"]
-    commands:
-      - func: fetch source
-        vars:
-          NODE_LTS_VERSION: "20.19.0"
-      - func: install dependencies
-      - func: run tests
   - name: node-tests-v22
     tags: ["node"]
     commands:
       - func: fetch source
         vars:
-          NODE_LTS_VERSION: 22
+          NODE_LTS_VERSION: "22.24.0"
       - func: install dependencies
       - func: run tests
   - name: node-tests-v24
