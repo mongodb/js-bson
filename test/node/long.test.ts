@@ -7,11 +7,16 @@ describe('Long', function () {
     expect(new Long('0').toString()).to.equal('0');
     expect(new Long('00').toString()).to.equal('0');
     expect(new Long('-1').toString()).to.equal('-1');
-    expect(new Long('-1', true).toString()).to.equal('18446744073709551615');
     expect(new Long('123456789123456789').toString()).to.equal('123456789123456789');
     expect(new Long('123456789123456789', true).toString()).to.equal('123456789123456789');
-    expect(new Long('13835058055282163712').toString()).to.equal('-4611686018427387904');
     expect(new Long('13835058055282163712', true).toString()).to.equal('13835058055282163712');
+  });
+
+  it('throws on strings that are not representable in the constructor', function () {
+    expect(() => new Long('abc')).to.throw(BSONError);
+    expect(() => new Long('')).to.throw(BSONError);
+    expect(() => new Long('-1', true)).to.throw(BSONError);
+    expect(() => new Long('13835058055282163712')).to.throw(BSONError);
   });
 
   it('accepts BigInts in Long constructor', function () {
@@ -200,35 +205,6 @@ describe('Long', function () {
       radix: number | undefined,
       expectedStr?: string
     ][] = [
-      ['radix 36 Infinity', 'Infinity', false, 36],
-      ['radix 36 -Infinity', '-Infinity', false, 36],
-      ['radix 36 +Infinity', '+Infinity', false, 36, 'infinity'],
-      ['radix < 35 Infinity', 'Infinity', false, 34, '0'],
-      ['radix < 35 -Infinity', '-Infinity', false, 23, '0'],
-      ['radix < 35 +Infinity', '+Infinity', false, 12, '0'],
-      ['radix < 24 NaN', 'NaN', false, 16, '0'],
-      ['radix > 24 NaN', 'NaN', false, 25]
-    ];
-
-    for (const [testName, str, unsigned, radix, expectedStr] of successInputs) {
-      context(`when the input is ${testName}`, () => {
-        it(`should return a Long representation of the input`, () => {
-          expect(Long.fromString(str, unsigned, radix).toString(radix)).to.equal(
-            expectedStr ?? str.toLowerCase()
-          );
-        });
-      });
-    }
-  });
-
-  describe('static fromStringStrict()', function () {
-    const successInputs: [
-      name: string,
-      input: string,
-      unsigned: boolean | undefined,
-      radix: number | undefined,
-      expectedStr?: string
-    ][] = [
       ['basic no alphabet low radix', '1236', true, 8],
       ['negative basic no alphabet low radix', '-1236', false, 8],
       ['valid upper and lower case letters in string with radix > 10', 'eEe', true, 15],
@@ -254,6 +230,7 @@ describe('Long', function () {
       ['radix 36 -Infinity', '-Infinity', false, 36],
       ['radix 36 +Infinity', '+Infinity', false, 36, 'infinity'],
       ['radix 36 NaN', 'NaN', false, 36],
+      ['radix > 24 NaN', 'NaN', false, 25],
       ['overload no unsigned and no radix parameter', '-32', undefined, undefined],
       ['overload no unsigned parameter', '-32', undefined, 12],
       ['overload no radix parameter', '32', true, undefined]
@@ -291,13 +268,22 @@ describe('Long', function () {
       ['radix 10 -Infinity', '-Infinity', false, 10],
       ['radix 10 +Infinity', '+Infinity', false, 10],
       ['radix 10 NaN', 'NaN', false, 10],
-      ['overload no radix parameter and invalid sign', '-32', true, undefined]
+      ['overload no radix parameter and invalid sign', '-32', true, undefined],
+      // NaN and Infinity are not coerced to zero, they are not valid input in these radixes
+      ['radix < 35 Infinity', 'Infinity', false, 34],
+      ['radix < 35 -Infinity', '-Infinity', false, 23],
+      ['radix < 35 +Infinity', '+Infinity', false, 12],
+      ['radix < 24 NaN', 'NaN', false, 16],
+      ['explicit plus followed by a minus', '+-1', false, 10],
+      ['interior hyphen', '1-1', false, 10],
+      ['hyphen only', '-', false, 10],
+      ['plus only', '+', false, 10]
     ];
 
     for (const [testName, str, unsigned, radix, expectedStr] of successInputs) {
       context(`when the input is ${testName}`, () => {
         it(`should return a Long representation of the input`, () => {
-          expect(Long.fromStringStrict(str, unsigned, radix).toString(radix)).to.equal(
+          expect(Long.fromString(str, unsigned, radix).toString(radix)).to.equal(
             expectedStr ?? str.toLowerCase()
           );
         });
@@ -306,8 +292,33 @@ describe('Long', function () {
     for (const [testName, str, unsigned, radix] of failureInputs) {
       context(`when the input is ${testName}`, () => {
         it(`should throw BSONError`, () => {
-          expect(() => Long.fromStringStrict(str, unsigned, radix)).to.throw(BSONError);
+          expect(() => Long.fromString(str, unsigned, radix)).to.throw(BSONError);
         });
+      });
+    }
+  });
+
+  describe('static fromValue()', function () {
+    it('parses a string with Long.fromString', function () {
+      expect(Long.fromValue('123').toString()).to.equal('123');
+    });
+
+    it('throws on a string that is not representable as a Long', function () {
+      expect(() => Long.fromValue('1234xxx5')).to.throw(BSONError);
+    });
+  });
+
+  describe('methods that accept a string operand', function () {
+    it('throw on a string that is not representable as a Long', function () {
+      expect(() => Long.ONE.add('abc')).to.throw(BSONError);
+    });
+  });
+
+  describe('input with invalid characters', function () {
+    // The result must not depend on where the invalid characters are
+    for (const str of ['1234xxx5', '1234xxxx5', '1234xxxxx5']) {
+      it(`throws for '${str}'`, function () {
+        expect(() => Long.fromString(str)).to.throw(BSONError);
       });
     }
   });

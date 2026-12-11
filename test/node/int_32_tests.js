@@ -25,9 +25,18 @@ describe('Int32', function () {
       done();
     });
 
-    it('should accept string Hex', function (done) {
-      expect(new Int32(strHexValue).valueOf()).to.equal(value);
-      done();
+    it('should accept a decimal string', function () {
+      expect(new Int32('42').valueOf()).to.equal(value);
+    });
+
+    it('should throw on a string Hex', function () {
+      expect(() => new Int32(strHexValue)).to.throw(BSONError);
+    });
+
+    it('should throw on a string that is not an int32', function () {
+      ['fortyTwo', '42fortyTwo', 'Infinity', '', '2147483648', '2.0'].forEach(value => {
+        expect(() => new Int32(value)).to.throw(BSONError);
+      });
     });
 
     it('should accept hex', function (done) {
@@ -64,7 +73,7 @@ describe('Int32', function () {
       const prop = 'key';
       const zero = BSON.serialize({ [prop]: new Int32(0) }).toString();
       // should equal zero
-      ['fortyTwo', '42fortyTwo', '0', 0, Infinity, 'Infinity'].forEach(value => {
+      ['0', 0, Infinity].forEach(value => {
         expect(BSON.serialize({ [prop]: new Int32(value) }).toString()).to.equal(zero);
         expect(BSON.serialize({ [prop]: new Int32(+value) }).toString()).to.equal(zero);
       });
@@ -74,7 +83,7 @@ describe('Int32', function () {
       const prop = 'key';
       const fortyTwo = BSON.serialize({ [prop]: new Int32(value) }).toString();
       // should equal fortyTwo
-      [strHexValue, hexValue, octalValue].forEach(value => {
+      [hexValue, octalValue].forEach(value => {
         expect(BSON.serialize({ [prop]: new Int32(value) }).toString()).to.equal(fortyTwo);
         expect(BSON.serialize({ [prop]: new Int32(+value) }).toString()).to.equal(fortyTwo);
       });

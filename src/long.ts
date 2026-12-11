@@ -311,95 +311,15 @@ export class Long extends BSONValue {
 
   /**
    * Returns a signed Long representation of the given string, written using radix 10.
-   * Will throw an error if the given text is not exactly representable as a Long.
-   * Throws an error if any of the following conditions are true:
-   * - the string contains invalid characters for the radix 10
-   * - the string contains whitespace
-   * - the value the string represents is too large or too small to be a Long
-   * Unlike Long.fromString, this method does not coerce '+/-Infinity' and 'NaN' to Long.Zero
-   * @param str - The textual representation of the Long
-   * @returns The corresponding Long value
-   */
-  static fromStringStrict(str: string): Long;
-  /**
-   * Returns a Long representation of the given string, written using the radix 10.
-   * Will throw an error if the given parameters are not exactly representable as a Long.
-   * Throws an error if any of the following conditions are true:
-   * - the string contains invalid characters for the given radix
-   * - the string contains whitespace
-   * - the value the string represents is too large or too small to be a Long
-   * Unlike Long.fromString, this method does not coerce '+/-Infinity' and 'NaN' to Long.Zero
-   * @param str - The textual representation of the Long
-   * @param unsigned - Whether unsigned or not, defaults to signed
-   * @returns The corresponding Long value
-   */
-  static fromStringStrict(str: string, unsigned?: boolean): Long;
-  /**
-   * Returns a signed Long representation of the given string, written using the specified radix.
-   * Will throw an error if the given parameters are not exactly representable as a Long.
-   * Throws an error if any of the following conditions are true:
-   * - the string contains invalid characters for the given radix
-   * - the string contains whitespace
-   * - the value the string represents is too large or too small to be a Long
-   * Unlike Long.fromString, this method does not coerce '+/-Infinity' and 'NaN' to Long.Zero
-   * @param str - The textual representation of the Long
-   * @param radix - The radix in which the text is written (2-36), defaults to 10
-   * @returns The corresponding Long value
-   */
-  static fromStringStrict(str: string, radix?: boolean): Long;
-  /**
-   * Returns a Long representation of the given string, written using the specified radix.
-   * Will throw an error if the given parameters are not exactly representable as a Long.
-   * Throws an error if any of the following conditions are true:
-   * - the string contains invalid characters for the given radix
-   * - the string contains whitespace
-   * - the value the string represents is too large or too small to be a Long
-   * Unlike Long.fromString, this method does not coerce '+/-Infinity' and 'NaN' to Long.Zero
-   * @param str - The textual representation of the Long
-   * @param unsigned - Whether unsigned or not, defaults to signed
-   * @param radix - The radix in which the text is written (2-36), defaults to 10
-   * @returns The corresponding Long value
-   */
-  static fromStringStrict(str: string, unsigned?: boolean, radix?: number): Long;
-  static fromStringStrict(str: string, unsignedOrRadix?: boolean | number, radix?: number): Long {
-    let unsigned = false;
-    if (typeof unsignedOrRadix === 'number') {
-      // For goog.math.long compatibility
-      ((radix = unsignedOrRadix), (unsignedOrRadix = false));
-    } else {
-      unsigned = !!unsignedOrRadix;
-    }
-    radix ??= 10;
-
-    if (str.trim() !== str) {
-      throw new BSONError(`Input: '${str}' contains leading and/or trailing whitespace`);
-    }
-    if (!StringUtils.validateStringCharacters(str, radix)) {
-      throw new BSONError(`Input: '${str}' contains invalid characters for radix: ${radix}`);
-    }
-
-    // remove leading zeros (for later string comparison and to make math faster)
-    const cleanedStr = StringUtils.removeLeadingZerosAndExplicitPlus(str);
-
-    // check roundtrip result
-    const result = Long._fromString(cleanedStr, unsigned, radix);
-    if (result.toString(radix).toLowerCase() !== cleanedStr.toLowerCase()) {
-      throw new BSONError(
-        `Input: ${str} is not representable as ${result.unsigned ? 'an unsigned' : 'a signed'} 64-bit Long ${radix != null ? `with radix: ${radix}` : ''}`
-      );
-    }
-    return result;
-  }
-
-  /**
-   * Returns a signed Long representation of the given string, written using radix 10.
    *
-   * If the input string is empty, this function will throw a BSONError.
+   * Throws a BSONError if any of the following conditions are true:
+   * - the string is empty
+   * - the string contains invalid characters for the radix
+   * - the string contains leading and/or trailing whitespace
+   * - the value the string represents is too large or too small to be a Long
    *
-   * If input string does not have valid signed 64-bit Long representation, this method will return a coerced value:
-   * - inputs that overflow 64-bit signed long will be coerced to Long.MAX_VALUE and Long.MIN_VALUE respectively
-   * - 'NaN' or '+/-Infinity' are coerced to Long.ZERO
-   * - other invalid characters sequences have variable behavior
+   * Strings with leading zeros or an explicit leading plus are allowed.
+   * 'NaN' and '+/-Infinity' are not valid input.
    *
    * @param str - The textual representation of the Long
    * @returns The corresponding Long value
@@ -408,13 +328,13 @@ export class Long extends BSONValue {
   /**
    * Returns a signed Long representation of the given string, written using the provided radix.
    *
-   * If the input string is empty or a provided radix is not within (2-36), this function will throw a BSONError.
+   * Throws a BSONError if any of the following conditions are true:
+   * - the string is empty
+   * - the radix is not within (2-36)
+   * - the string contains invalid characters for the radix
+   * - the string contains leading and/or trailing whitespace
+   * - the value the string represents is too large or too small to be a Long
    *
-   * If input parameters do not have valid signed 64-bit Long representation, this method will return a coerced value:
-   * - inputs that overflow 64-bit signed long will be coerced to Long.MAX_VALUE and Long.MIN_VALUE respectively
-   * - if the radix is less than 24, 'NaN' is coerced to Long.ZERO
-   * - if the radix is less than 35, '+/-Infinity' inputs are coerced to Long.ZERO
-   * - other invalid characters sequences have variable behavior
    * @param str - The textual representation of the Long
    * @param radix - The radix in which the text is written (2-36), defaults to 10
    * @returns The corresponding Long value
@@ -423,13 +343,12 @@ export class Long extends BSONValue {
   /**
    * Returns a Long representation of the given string, written using radix 10.
    *
-   * If the input string is empty, this function will throw a BSONError.
+   * Throws a BSONError if any of the following conditions are true:
+   * - the string is empty
+   * - the string contains invalid characters for the radix
+   * - the string contains leading and/or trailing whitespace
+   * - the value the string represents is too large or too small to be a Long (signed or unsigned, as requested)
    *
-   * If input parameters do not have a valid 64-bit Long representation, this method will return a coerced value:
-   * - inputs that overflow 64-bit long will be coerced to max or min (if signed) values
-   * - if the radix is less than 24, 'NaN' is coerced to Long.ZERO
-   * - if the radix is less than 35, '+/-Infinity' inputs are coerced to Long.ZERO
-   * - other invalid characters sequences have variable behavior
    * @param str - The textual representation of the Long
    * @param unsigned - Whether unsigned or not, defaults to signed
    * @returns The corresponding Long value
@@ -438,13 +357,13 @@ export class Long extends BSONValue {
   /**
    * Returns a Long representation of the given string, written using the specified radix.
    *
-   * If the input string is empty or a provided radix is not within (2-36), this function will throw a BSONError.
+   * Throws a BSONError if any of the following conditions are true:
+   * - the string is empty
+   * - the radix is not within (2-36)
+   * - the string contains invalid characters for the radix
+   * - the string contains leading and/or trailing whitespace
+   * - the value the string represents is too large or too small to be a Long (signed or unsigned, as requested)
    *
-   * If input parameters do not have a valid 64-bit Long representation, this method will return a coerced value:
-   * - inputs that overflow 64-bit long will be coerced to max or min (if signed) values
-   * - if the radix is less than 24, 'NaN' is coerced to Long.ZERO
-   * - if the radix is less than 35, '+/-Infinity' inputs are coerced to Long.ZERO
-   * - other invalid characters sequences have variable behavior
    * @param str - The textual representation of the Long
    * @param unsigned - Whether unsigned or not, defaults to signed
    * @param radix - The radix in which the text is written (2-36), defaults to 10
@@ -460,14 +379,29 @@ export class Long extends BSONValue {
       unsigned = !!unsignedOrRadix;
     }
     radix ??= 10;
-    if (str === 'NaN' && radix < 24) {
-      // radix does not support n, so coerce to zero
-      return Long.ZERO;
-    } else if ((str === 'Infinity' || str === '+Infinity' || str === '-Infinity') && radix < 35) {
-      // radix does not support y, so coerce to zero
-      return Long.ZERO;
+
+    if (str.trim() !== str) {
+      throw new BSONError(`Input: '${str}' contains leading and/or trailing whitespace`);
     }
-    return Long._fromString(str, unsigned, radix);
+    if (!StringUtils.validateStringCharacters(str, radix)) {
+      throw new BSONError(`Input: '${str}' contains invalid characters for radix: ${radix}`);
+    }
+    // a sign is only allowed as the first character and must be followed by digits
+    if (!/^[-+]?[^-+]+$/.test(str)) {
+      throw new BSONError(`Input: '${str}' is not a valid number string`);
+    }
+
+    // remove leading zeros (for later string comparison and to make math faster)
+    const cleanedStr = StringUtils.removeLeadingZerosAndExplicitPlus(str);
+
+    // check roundtrip result
+    const result = Long._fromString(cleanedStr, unsigned, radix);
+    if (result.toString(radix).toLowerCase() !== cleanedStr.toLowerCase()) {
+      throw new BSONError(
+        `Input: ${str} is not representable as ${result.unsigned ? 'an unsigned' : 'a signed'} 64-bit Long with radix: ${radix}`
+      );
+    }
+    return result;
   }
 
   /**
@@ -1225,7 +1159,8 @@ export class Long extends BSONValue {
       return BigInt.asIntN(64, bigIntResult);
     }
 
-    const longResult = Long.fromString(doc.$numberLong);
+    // Values outside of the int64 range are truncated, as they are when `useBigInt64` is set
+    const longResult = Long.fromBigInt(BigInt.asIntN(64, BigInt(doc.$numberLong)));
     if (relaxed) {
       return longResult.toNumber();
     }
