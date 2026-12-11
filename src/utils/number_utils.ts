@@ -33,7 +33,7 @@ export type NumberUtils = {
   setInt32BE: (destination: Uint8Array, offset: number, value: number) => 4;
   setInt32LE: (destination: Uint8Array, offset: number, value: number) => 4;
   /**
-   * Reads a signed int64 at offset. Throws a `BSONError` if out of bounds.
+   * Writes a signed int64 at offset. Throws a `BSONError` if out of bounds.
    */
   setBigInt64LE: (destination: Uint8Array, offset: number, value: bigint) => 8;
   setFloat64LE: (destination: Uint8Array, offset: number, value: number) => 8;
