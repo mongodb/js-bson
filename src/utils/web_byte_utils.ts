@@ -207,8 +207,8 @@ export const webByteUtils = {
     return Uint8Array.from(atob(base64), c => c.charCodeAt(0));
   },
 
-  toUTF8(utf8: string): Uint8Array {
-    return new TextEncoder().encode(utf8);
+  toUTF8(text: string): Uint8Array {
+    return new TextEncoder().encode(text);
   },
 
   toBase64(uint8array: Uint8Array): string {
@@ -216,8 +216,8 @@ export const webByteUtils = {
   },
 
   /** **Legacy** binary strings are an outdated method of data transfer. Do not add public API support for interpreting this format */
-  toISO88591(codePoints: string): Uint8Array {
-    return Uint8Array.from(codePoints, c => c.charCodeAt(0) & 0xff);
+  toISO88591(binaryString: string): Uint8Array {
+    return Uint8Array.from(binaryString, c => c.charCodeAt(0) & 0xff);
   },
 
   /** **Legacy** binary strings are an outdated method of data transfer. Do not add public API support for interpreting this format */

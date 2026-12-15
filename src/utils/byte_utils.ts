@@ -36,11 +36,11 @@ export type ByteUtils = {
   /** Create a Uint8Array from a base64 string */
   fromBase64: (base64: string) => Uint8Array;
   /** Create UTF-8 bytes from a string */
-  toUTF8: (utf8: string) => Uint8Array;
+  toUTF8: (text: string) => Uint8Array;
   /** Create a base64 string from bytes */
   toBase64: (buffer: Uint8Array) => string;
   /** **Legacy** binary strings are an outdated method of data transfer. Do not add public API support for interpreting this format. Creates ISO-8859-1 bytes from a string */
-  toISO88591: (codePoints: string) => Uint8Array;
+  toISO88591: (binaryString: string) => Uint8Array;
   /** **Legacy** binary strings are an outdated method of data transfer. Do not add public API support for interpreting this format. Creates a string from ISO-8859-1 bytes */
   fromISO88591: (buffer: Uint8Array) => string;
   /** Create a Uint8Array from a hex string */

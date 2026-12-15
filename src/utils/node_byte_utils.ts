@@ -128,8 +128,8 @@ export const nodeJsByteUtils = {
     return Buffer.from(base64, 'base64');
   },
 
-  toUTF8(utf8: string): NodeJsBuffer {
-    return Buffer.from(utf8, 'utf8');
+  toUTF8(text: string): NodeJsBuffer {
+    return Buffer.from(text, 'utf8');
   },
 
   toBase64(buffer: Uint8Array): string {
@@ -137,8 +137,8 @@ export const nodeJsByteUtils = {
   },
 
   /** **Legacy** binary strings are an outdated method of data transfer. Do not add public API support for interpreting this format */
-  toISO88591(codePoints: string): NodeJsBuffer {
-    return Buffer.from(codePoints, 'binary');
+  toISO88591(binaryString: string): NodeJsBuffer {
+    return Buffer.from(binaryString, 'binary');
   },
 
   /** **Legacy** binary strings are an outdated method of data transfer. Do not add public API support for interpreting this format */
