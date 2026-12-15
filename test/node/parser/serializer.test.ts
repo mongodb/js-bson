@@ -141,7 +141,7 @@ describe('serialize()', () => {
       // a nested invalid _bsontype throws something different
       expect(() =>
         BSON.serialize({
-          a: { _bsontype: 'iLoveJavascript', [Symbol.for('@@mdb.bson.version')]: 7 }
+          a: { _bsontype: 'iLoveJavascript', [Symbol.for('@@mdb.bson.version')]: 8 }
         })
       ).to.throw(/invalid _bsontype/);
     });
