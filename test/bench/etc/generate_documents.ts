@@ -158,7 +158,10 @@ generateSimpleTests('regex', () => /^[+]?[(]?[0-9]{3}[)]?[-\s.]?[0-9]{3}[-\s.]?[
 // Date
 generateSimpleTests('date', () => new Date());
 // Timestamp
-generateSimpleTests('timestamp', () => bson.Timestamp.fromNumber(Date.now() / 1000));
+generateSimpleTests(
+  'timestamp',
+  () => new bson.Timestamp({ t: Math.floor(Date.now() / 1000), i: 0 })
+);
 
 // Generate deeply nested docs
 function newTree(depth: number, tree: any = {}) {
@@ -201,7 +204,7 @@ for (const { bytes, classification } of [
     doc[getKey()] = bson.Decimal128.fromString(`${randomInt(2 ** 20)}.${randomInt(2 ** 20)}`);
     doc[getKey()] = new bson.ObjectId();
     doc[getKey()] = new Date();
-    doc[getKey()] = new bson.Timestamp(randomBytes(8).readBigInt64LE());
+    doc[getKey()] = new bson.Timestamp(randomBytes(8).readBigUInt64LE());
     doc[getKey()] = /^[+]?[(]?[0-9]{3}[)]?[-\s.]?[0-9]{3}[-\s.]?[0-9]{4,6}$/;
     doc[getKey()] = randomInt(100) < 50;
     doc[getKey()] = new bson.Double(randomInt(2 ** 32));

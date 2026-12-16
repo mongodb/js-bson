@@ -733,13 +733,13 @@ describe('BSON', function () {
   /**
    * @ignore
    */
-  it('Should Correctly Serialize and Deserialize Timestamp as subclass of Long', function (done) {
+  it('Should Correctly Serialize and Deserialize Timestamp next to a Long', function (done) {
     var long = Long.fromNumber(9223372036854776000);
-    var timestamp = Timestamp.fromNumber(9223372036854776000);
+    var timestamp = new Timestamp({ t: 0x7fffffff, i: 0xffffffff });
     expect(long instanceof Long).to.be.ok;
     expect(!(long instanceof Timestamp)).to.be.ok;
     expect(timestamp instanceof Timestamp).to.be.ok;
-    expect(timestamp instanceof Long).to.be.ok;
+    expect(timestamp instanceof Long).to.not.be.ok;
 
     var test_int = { doc: long, doc2: timestamp };
     var serialized_data = BSON.serialize(test_int);
@@ -750,6 +750,7 @@ describe('BSON', function () {
 
     var deserialized_data = BSON.deserialize(serialized_data);
     expect(test_int.doc.equals(deserialized_data.doc)).to.be.true;
+    expect(test_int.doc2.equals(deserialized_data.doc2)).to.be.true;
     done();
   });
 

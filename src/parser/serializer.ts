@@ -11,6 +11,7 @@ import { Long } from '../long';
 import type { MinKey } from '../min_key';
 import type { ObjectId } from '../objectid';
 import type { BSONRegExp } from '../regexp';
+import type { Timestamp } from '../timestamp';
 import { ByteUtils } from '../utils/byte_utils';
 import { NumberUtils } from '../utils/number_utils';
 import { isAnyArrayBuffer, isDate, isMap, isRegExp, isUint8Array } from './utils';
@@ -276,8 +277,7 @@ function serializeDecimal128(buffer: Uint8Array, key: string, value: Decimal128,
 
 function serializeLong(buffer: Uint8Array, key: string, value: Long, index: number) {
   // Write the type
-  buffer[index++] =
-    value[bsonType] === 'Long' ? constants.BSON_DATA_LONG : constants.BSON_DATA_TIMESTAMP;
+  buffer[index++] = constants.BSON_DATA_LONG;
   // Number of written bytes
   const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer, key, index);
   // Encode the name
@@ -290,6 +290,20 @@ function serializeLong(buffer: Uint8Array, key: string, value: Long, index: numb
   index += NumberUtils.setInt32LE(buffer, index, lowBits);
   // Encode high bits
   index += NumberUtils.setInt32LE(buffer, index, highBits);
+  return index;
+}
+
+function serializeTimestamp(buffer: Uint8Array, key: string, value: Timestamp, index: number) {
+  // Write the type
+  buffer[index++] = constants.BSON_DATA_TIMESTAMP;
+  // Number of written bytes
+  const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer, key, index);
+  // Encode the name
+  index = index + numberOfWrittenBytes;
+  buffer[index++] = 0;
+  // Encode the increment, then the seconds, as the raw 32 bits
+  index += NumberUtils.setInt32LE(buffer, index, value.i | 0);
+  index += NumberUtils.setInt32LE(buffer, index, value.t | 0);
   return index;
 }
 
@@ -673,8 +687,10 @@ export function serializeInto(
         index = serializeObjectId(buffer, key, value, index);
       } else if (tag === 'Decimal128') {
         index = serializeDecimal128(buffer, key, value, index);
-      } else if (tag === 'Long' || tag === 'Timestamp') {
-        index = serializeLong(buffer, key, value, index);
+      } else if (tag === 'Long') {
+        index = serializeLong(buffer, key, value as Long, index);
+      } else if (tag === 'Timestamp') {
+        index = serializeTimestamp(buffer, key, value as Timestamp, index);
       } else if (tag === 'Double') {
         index = serializeDouble(buffer, key, value, index);
       } else if (tag === 'Code') {

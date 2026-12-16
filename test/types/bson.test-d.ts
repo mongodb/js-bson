@@ -70,10 +70,6 @@ expectError(MinKey.prototype.toJSON);
 expectError(Long.prototype.toJSON);
 expectError(BSONRegExp.prototype.toJSON);
 
-// We hack TS to say that the prototype has _bsontype='Timestamp'
-// but it actually is _bsontype='Long', inside the Timestamp constructor
-// we override the property on the instance
-// TODO(NODE-2624): Make Timestamp hold its long value on a property rather than be a subclass
 expectType<'Timestamp'>(Timestamp.prototype._bsontype)
 
 expectType<'ObjectId'>(ObjectId.prototype._bsontype)
@@ -120,7 +116,7 @@ new Timestamp(new Timestamp(0n))
 
 expectType<(position: number, length: number) => Uint8Array>(Binary.prototype.read);
 
-// NODE-7069: TimestampKept members must be accessible and non-deprecated
+// Timestamp members that stay must be accessible and non-deprecated
 declare const timestamp: Timestamp;
 expectNotDeprecated(timestamp.toString);
 expectNotDeprecated(timestamp.compare);
@@ -140,8 +136,7 @@ expectNotDeprecated(timestamp.greaterThanOrEqual);
 expectNotDeprecated(timestamp.gte);
 expectNotDeprecated(timestamp.ge);
 expectNotDeprecated(timestamp.toBigInt);
-
-// Timestamp's own instance members must not be deprecated
+expectNotDeprecated(timestamp.toLong);
 expectNotDeprecated(timestamp.t);
 expectNotDeprecated(timestamp.i);
 expectNotDeprecated(timestamp.toJSON);
@@ -150,63 +145,65 @@ expectNotDeprecated(timestamp.toJSON);
 expectNotDeprecated(Timestamp.fromBits);
 expectNotDeprecated(Timestamp.fromString);
 
-// Deprecated static members
-expectDeprecated(Timestamp.MAX_VALUE);
-expectDeprecated(Timestamp.fromInt);
-expectDeprecated(Timestamp.fromNumber);
+// The comparison methods only take a Timestamp
+expectType<boolean>(timestamp.equals(timestamp));
+expectType<0 | 1 | -1>(timestamp.compare(timestamp));
+expectError(timestamp.equals(5));
+expectError(timestamp.equals('5'));
+expectError(timestamp.greaterThan(Long.ONE));
+expectType<Long>(timestamp.toLong());
 
-// Deprecated instance members: Arithmetic
-expectDeprecated(timestamp.add);
-expectDeprecated(timestamp.subtract);
-expectDeprecated(timestamp.sub);
-expectDeprecated(timestamp.multiply);
-expectDeprecated(timestamp.mul);
-expectDeprecated(timestamp.divide);
-expectDeprecated(timestamp.div);
-expectDeprecated(timestamp.modulo);
-expectDeprecated(timestamp.mod);
-expectDeprecated(timestamp.rem);
-expectDeprecated(timestamp.negate);
-expectDeprecated(timestamp.neg);
-expectDeprecated(timestamp.comp);
-expectDeprecated(timestamp.isZero);
-expectDeprecated(timestamp.eqz);
-expectDeprecated(timestamp.high);
-expectDeprecated(timestamp.low);
+// A Timestamp is not a Long
+expectError(Timestamp.MAX_VALUE);
+expectError(Timestamp.fromInt);
+expectError(Timestamp.fromNumber);
+expectError(timestamp.add);
+expectError(timestamp.subtract);
+expectError(timestamp.sub);
+expectError(timestamp.multiply);
+expectError(timestamp.mul);
+expectError(timestamp.divide);
+expectError(timestamp.div);
+expectError(timestamp.modulo);
+expectError(timestamp.mod);
+expectError(timestamp.rem);
+expectError(timestamp.negate);
+expectError(timestamp.neg);
+expectError(timestamp.comp);
+expectError(timestamp.isZero);
+expectError(timestamp.eqz);
+expectError(timestamp.high);
+expectError(timestamp.low);
+expectError(timestamp.and);
+expectError(timestamp.or);
+expectError(timestamp.xor);
+expectError(timestamp.not);
+expectError(timestamp.shiftLeft);
+expectError(timestamp.shl);
+expectError(timestamp.shiftRight);
+expectError(timestamp.shr);
+expectError(timestamp.shiftRightUnsigned);
+expectError(timestamp.shr_u);
+expectError(timestamp.shru);
+expectError(timestamp.toSigned);
+expectError(timestamp.toUnsigned);
+expectError(timestamp.isNegative);
+expectError(timestamp.isPositive);
+expectError(timestamp.unsigned);
+expectError(timestamp.toInt);
+expectError(timestamp.toNumber);
+expectError(timestamp.toBytes);
+expectError(timestamp.toBytesLE);
+expectError(timestamp.toBytesBE);
+expectError(timestamp.getHighBits);
+expectError(timestamp.getHighBitsUnsigned);
+expectError(timestamp.getLowBits);
+expectError(timestamp.getLowBitsUnsigned);
+expectError(timestamp.__isLong__);
+expectError(timestamp.getNumBitsAbs);
+expectError(timestamp.isEven);
+expectError(timestamp.isOdd);
 
-// Deprecated instance members: Bitwise
-expectDeprecated(timestamp.and);
-expectDeprecated(timestamp.or);
-expectDeprecated(timestamp.xor);
-expectDeprecated(timestamp.not);
-expectDeprecated(timestamp.shiftLeft);
-expectDeprecated(timestamp.shl);
-expectDeprecated(timestamp.shiftRight);
-expectDeprecated(timestamp.shr);
-expectDeprecated(timestamp.shiftRightUnsigned);
-expectDeprecated(timestamp.shr_u);
-expectDeprecated(timestamp.shru);
-
-// Deprecated instance members: Signing
-expectDeprecated(timestamp.toSigned);
-expectDeprecated(timestamp.toUnsigned);
-expectDeprecated(timestamp.isNegative);
-expectDeprecated(timestamp.isPositive);
-expectDeprecated(timestamp.unsigned);
-
-// Deprecated instance members: Conversion
-expectDeprecated(timestamp.toInt);
-expectDeprecated(timestamp.toNumber);
-expectDeprecated(timestamp.toBytes);
-expectDeprecated(timestamp.toBytesLE);
-expectDeprecated(timestamp.toBytesBE);
-
-// Deprecated instance members: Other
-expectDeprecated(timestamp.getHighBits);
-expectDeprecated(timestamp.getHighBitsUnsigned);
-expectDeprecated(timestamp.getLowBits);
-expectDeprecated(timestamp.getLowBitsUnsigned);
-expectDeprecated(timestamp.__isLong__);
-expectDeprecated(timestamp.getNumBitsAbs);
-expectDeprecated(timestamp.isEven);
-expectDeprecated(timestamp.isOdd);
+// A Timestamp is not accepted where a Long is expected
+expectError(Long.ZERO.eq(timestamp));
+expectError(Long.ZERO.add(timestamp));

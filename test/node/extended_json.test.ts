@@ -45,7 +45,7 @@ describe('Extended JSON', function () {
       objectId: ObjectId.createFromHexString('111111111111111111111111'),
       regexp: new BSONRegExp('hello world', 'i'),
       symbol: new BSONSymbol('symbol'),
-      timestamp: Timestamp.fromNumber(1000),
+      timestamp: new Timestamp({ t: 0, i: 1000 }),
       int32Number: 300,
       doubleNumber: 200.2,
       longNumberIntFit: 0x19000000000000,
