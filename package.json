@@ -90,7 +90,7 @@
     "require": "./lib/bson.cjs"
   },
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=22.24.0"
   },
   "scripts": {
     "pretest": "npm run build",
