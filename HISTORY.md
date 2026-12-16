@@ -2,6 +2,41 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [8.0.0-alpha](https://github.com/mongodb/js-bson/compare/v7.4.0...v8.0.0-alpha) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* **NODE-7642:** respect Binary position in toExtendedJSON ([#907](https://github.com/mongodb/js-bson/issues/907))
+* **NODE-8063:** Timestamp no longer extends Long ([#984](https://github.com/mongodb/js-bson/issues/984))
+* **NODE-8075:** bump BSON_MAJOR_VERSION to 8 ([#991](https://github.com/mongodb/js-bson/issues/991))
+* **NODE-8058:** throw on malformed numeric strings in Int32, Double and Long ([#983](https://github.com/mongodb/js-bson/issues/983))
+* **NODE-8054:** swap the direction of the ByteUtils UTF-8 methods ([#982](https://github.com/mongodb/js-bson/issues/982))
+* **NODE-5784:** throw on Symbol values instead of silently dropping them ([#986](https://github.com/mongodb/js-bson/issues/986))
+* **NODE-7790:** keep dots in the DBRef collection name ([#989](https://github.com/mongodb/js-bson/issues/989))
+* **NODE-7708:** require Node.js 22.24.0 or later ([#987](https://github.com/mongodb/js-bson/issues/987))
+* **NODE-5116:** throw on null bytes in field names in EJSON.stringify ([#985](https://github.com/mongodb/js-bson/issues/985))
+* **NODE-7401:** remove ByteUtils and NumberUtils from onDemand ([#980](https://github.com/mongodb/js-bson/issues/980))
+* **NODE-7627:** remove ObjectId.cacheHexString ([#979](https://github.com/mongodb/js-bson/issues/979))
+
+### Features
+
+* **NODE-5116:** throw on null bytes in field names in EJSON.stringify ([#985](https://github.com/mongodb/js-bson/issues/985)) ([904172b](https://github.com/mongodb/js-bson/commit/904172b074db429c2cbea04d7c13b6f1ed3125a7))
+* **NODE-5784:** throw on Symbol values instead of silently dropping them ([#986](https://github.com/mongodb/js-bson/issues/986)) ([9a34b57](https://github.com/mongodb/js-bson/commit/9a34b5707cdc527d55a8e7376d02da075411eb9c))
+* **NODE-7401:** remove ByteUtils and NumberUtils from onDemand ([#980](https://github.com/mongodb/js-bson/issues/980)) ([c3c9d2e](https://github.com/mongodb/js-bson/commit/c3c9d2e9e31ef0efa4501d08a277614815e57ff6))
+* **NODE-7627:** remove ObjectId.cacheHexString ([#979](https://github.com/mongodb/js-bson/issues/979)) ([59114e1](https://github.com/mongodb/js-bson/commit/59114e1cddedfa3f4b58d529c74ee47107f40e54))
+* **NODE-7708:** require Node.js 22.24.0 or later ([#987](https://github.com/mongodb/js-bson/issues/987)) ([5768dda](https://github.com/mongodb/js-bson/commit/5768ddad7a21609f74666da18a0b836ca6f9196a))
+* **NODE-8054:** swap the direction of the ByteUtils UTF-8 methods ([#982](https://github.com/mongodb/js-bson/issues/982)) ([b5bcac3](https://github.com/mongodb/js-bson/commit/b5bcac3958994d55516620f2f2acfc048ee7525e))
+* **NODE-8058:** throw on malformed numeric strings in Int32, Double and Long ([#983](https://github.com/mongodb/js-bson/issues/983)) ([5090d0f](https://github.com/mongodb/js-bson/commit/5090d0f54001c0fa4a3ecdfa1dff7fa8d7e458d9))
+* **NODE-8063:** Timestamp no longer extends Long ([#984](https://github.com/mongodb/js-bson/issues/984)) ([d734a00](https://github.com/mongodb/js-bson/commit/d734a000cd1d83b81e1a48dd01ce777c948cbe59))
+* **NODE-8075:** bump BSON_MAJOR_VERSION to 8 ([#991](https://github.com/mongodb/js-bson/issues/991)) ([5af746f](https://github.com/mongodb/js-bson/commit/5af746f1fb673d260f564fd1dfcbdf98728d0ee8))
+
+
+### Bug Fixes
+
+* **NODE-7642:** respect Binary position in toExtendedJSON ([#907](https://github.com/mongodb/js-bson/issues/907)) ([95a3108](https://github.com/mongodb/js-bson/commit/95a31086b180af05cd0c0ab68eb2132c357bb97a))
+* **NODE-7790:** keep dots in the DBRef collection name ([#989](https://github.com/mongodb/js-bson/issues/989)) ([53027f7](https://github.com/mongodb/js-bson/commit/53027f7eb3201f5694b170acdc6a2a7c9432fa54))
+
 ## [7.4.0](https://github.com/mongodb/js-bson/compare/v7.3.4...v7.4.0) (2026-12-15)
 
 
