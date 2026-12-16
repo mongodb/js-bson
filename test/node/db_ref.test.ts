@@ -67,3 +67,39 @@ describe('dbpointer tests', function () {
     }
   });
 });
+
+describe('DBRef', function () {
+  const oid = new BSON.ObjectId('58921b3e6e32ab156a22b59e');
+
+  describe('constructor', function () {
+    it('keeps a collection name that contains a dot', function () {
+      const dbref = new BSON.DBRef('foo.bar', oid);
+
+      expect(dbref.collection).to.equal('foo.bar');
+      expect(dbref.db).to.be.undefined;
+    });
+
+    it('keeps the db argument when the collection name contains a dot', function () {
+      const dbref = new BSON.DBRef('foo.bar', oid, 'otherdb');
+
+      expect(dbref.collection).to.equal('foo.bar');
+      expect(dbref.db).to.equal('otherdb');
+    });
+
+    it('keeps a collection name that contains several dots', function () {
+      const dbref = new BSON.DBRef('a.b.c', oid);
+
+      expect(dbref.collection).to.equal('a.b.c');
+      expect(dbref.db).to.be.undefined;
+    });
+  });
+
+  it('round-trips a collection name that contains a dot through BSON', function () {
+    const bytes = BSON.serialize({ dbref: new BSON.DBRef('foo.bar', oid) });
+    const { dbref } = BSON.deserialize(bytes);
+
+    expect(dbref).to.be.instanceOf(BSON.DBRef);
+    expect(dbref.collection).to.equal('foo.bar');
+    expect(dbref.db).to.be.undefined;
+  });
+});
