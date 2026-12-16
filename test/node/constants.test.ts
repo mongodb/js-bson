@@ -4,6 +4,8 @@ import * as constants from '../../src/constants';
 
 describe('BSON Constants', () => {
   describe('.BSON_MAJOR_VERSION', () => {
+    // TODO(NODE-8077): compare with the package.json major again once package.json is on 8.x
+    // (after the 8.0.0-alpha release PR is merged).
     it('returns the current major version', () => {
       expect(constants.BSON_MAJOR_VERSION).to.equal(8);
     });
