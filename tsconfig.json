@@ -10,7 +10,7 @@
     "skipLibCheck": true,
     "erasableSyntaxOnly": true,
     "lib": [
-      "es2023"
+      "es2024"
     ],
     "outDir": "lib",
     "importHelpers": false,
