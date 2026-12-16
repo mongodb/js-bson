@@ -128,8 +128,8 @@ export const nodeJsByteUtils = {
     return Buffer.from(base64, 'base64');
   },
 
-  fromUTF8(utf8: string): NodeJsBuffer {
-    return Buffer.from(utf8, 'utf8');
+  toUTF8(text: string): NodeJsBuffer {
+    return Buffer.from(text, 'utf8');
   },
 
   toBase64(buffer: Uint8Array): string {
@@ -154,7 +154,7 @@ export const nodeJsByteUtils = {
     return nodeJsByteUtils.toLocalBufferType(buffer).toString('hex');
   },
 
-  toUTF8(buffer: Uint8Array, start: number, end: number, fatal: boolean): string {
+  fromUTF8(buffer: Uint8Array, start: number, end: number, fatal: boolean): string {
     const basicLatin = end - start <= 20 ? tryReadBasicLatin(buffer, start, end) : null;
     if (basicLatin != null) {
       return basicLatin;

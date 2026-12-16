@@ -207,8 +207,8 @@ export const webByteUtils = {
     return Uint8Array.from(atob(base64), c => c.charCodeAt(0));
   },
 
-  fromUTF8(utf8: string): Uint8Array {
-    return new TextEncoder().encode(utf8);
+  toUTF8(text: string): Uint8Array {
+    return new TextEncoder().encode(text);
   },
 
   toBase64(uint8array: Uint8Array): string {
@@ -251,7 +251,7 @@ export const webByteUtils = {
     return Array.from(uint8array, byte => byte.toString(16).padStart(2, '0')).join('');
   },
 
-  toUTF8(uint8array: Uint8Array, start: number, end: number, fatal: boolean): string {
+  fromUTF8(uint8array: Uint8Array, start: number, end: number, fatal: boolean): string {
     const basicLatin = end - start <= 20 ? tryReadBasicLatin(uint8array, start, end) : null;
     if (basicLatin != null) {
       return basicLatin;
