@@ -314,6 +314,7 @@ function serializeValue(value: any, options: EJSONSerializeInternalOptions): any
   }
 
   if (value != null && typeof value === 'object') return serializeDocument(value, options);
+  if (typeof value === 'symbol') throw new BSONError(`Unrecognized JS type: ${typeof value}`);
   return value;
 }
 
