@@ -14,7 +14,7 @@
     "vendor"
   ],
   "types": "bson.d.ts",
-  "version": "7.3.4",
+  "version": "7.4.0",
   "author": {
     "name": "The MongoDB NodeJS Team",
     "email": "dbx-node@mongodb.com"
@@ -90,7 +90,7 @@
     "require": "./lib/bson.cjs"
   },
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=22.24.0"
   },
   "scripts": {
     "pretest": "npm run build",
