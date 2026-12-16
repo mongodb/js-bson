@@ -14,7 +14,8 @@ describe('Long', function () {
 
   it('throws on strings that are not representable in the constructor', function () {
     expect(() => new Long('abc')).to.throw(BSONError);
-    expect(() => new Long('')).to.throw(BSONError);
+    expect(() => new Long('')).to.throw(BSONError, 'Input is an empty string');
+    expect(() => Long.fromString('')).to.throw(BSONError, 'Input is an empty string');
     expect(() => new Long('-1', true)).to.throw(BSONError);
     expect(() => new Long('13835058055282163712')).to.throw(BSONError);
   });

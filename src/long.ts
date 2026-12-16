@@ -380,6 +380,9 @@ export class Long extends BSONValue {
     }
     radix ??= 10;
 
+    if (str === '') {
+      throw new BSONError('Input is an empty string');
+    }
     if (str.trim() !== str) {
       throw new BSONError(`Input: '${str}' contains leading and/or trailing whitespace`);
     }
