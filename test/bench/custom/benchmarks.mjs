@@ -22,5 +22,27 @@ const ObjectId_isValid = {
   ]
 };
 
+const Long_fromString = {
+  name: 'Long_fromString',
+  tags: ['long'],
+  benchmarks: [
+    function long_fromstring_short_decimal() {
+      BSON.Long.fromString('123456');
+    },
+    function long_fromstring_max_decimal() {
+      BSON.Long.fromString('9223372036854775807');
+    },
+    function long_fromstring_min_decimal() {
+      BSON.Long.fromString('-9223372036854775808');
+    },
+    function long_fromstring_leading_zeros() {
+      BSON.Long.fromString('000000000000000000123');
+    },
+    function long_fromstring_hex_unsigned() {
+      BSON.Long.fromString('ffffffffffffffff', true, 16);
+    }
+  ]
+};
+
 // Add benchmarks here:
-export const suites = [ObjectId_isValid];
+export const suites = [ObjectId_isValid, Long_fromString];

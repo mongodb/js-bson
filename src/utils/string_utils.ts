@@ -29,6 +29,9 @@ export function removeLeadingZerosAndExplicitPlus(str: string): string {
   return `${isNegative ? '-' : ''}${str.length === startIndex ? '0' : str.slice(startIndex)}`;
 }
 
+/** @internal Matches a character that is not valid for a radix, indexed by radix (2-36) */
+const invalidCharactersByRadix: RegExp[] = [];
+
 /**
  * @internal
  * Returns false for an string that contains invalid characters for its radix, else returns the original string.
@@ -37,8 +40,14 @@ export function removeLeadingZerosAndExplicitPlus(str: string): string {
  */
 export function validateStringCharacters(str: string, radix?: number): false | string {
   radix = radix ?? 10;
-  const validCharacters = '0123456789abcdefghijklmnopqrstuvwxyz'.slice(0, radix);
-  // regex is case insensitive and checks that each character within the string is one of the validCharacters
-  const regex = new RegExp(`[^-+${validCharacters}]`, 'i');
-  return regex.test(str) ? false : str;
+  let invalidCharacters = Number.isInteger(radix) ? invalidCharactersByRadix[radix] : undefined;
+  if (invalidCharacters == null) {
+    const validCharacters = '0123456789abcdefghijklmnopqrstuvwxyz'.slice(0, radix);
+    // regex is case insensitive and checks that each character within the string is one of the validCharacters
+    invalidCharacters = new RegExp(`[^-+${validCharacters}]`, 'i');
+    if (Number.isInteger(radix) && radix >= 2 && radix <= 36) {
+      invalidCharactersByRadix[radix] = invalidCharacters;
+    }
+  }
+  return invalidCharacters.test(str) ? false : str;
 }

@@ -13,6 +13,9 @@ const EXPONENT_MIN = -6176;
 const EXPONENT_BIAS = 6176;
 const MAX_DIGITS = 34;
 
+/** 10^17, the multiplier used to widen the significand digits */
+const ONE_E17 = Long.fromBits(0x5d8a0000, 0x01634578);
+
 // Nan value bits as 32 bit values (due to lack of longs)
 const NAN_BUFFER = ByteUtils.fromNumberArray(
   [
@@ -557,7 +560,7 @@ export class Decimal128 extends BSONValue {
       }
     }
 
-    const significand = multiply64x2(significandHigh, Long.fromString('100000000000000000'));
+    const significand = multiply64x2(significandHigh, ONE_E17);
     significand.low = significand.low.add(significandLow);
 
     if (lessThan(significand.low, significandLow)) {
@@ -587,7 +590,7 @@ export class Decimal128 extends BSONValue {
 
     // Encode sign
     if (isNegative) {
-      dec.high = dec.high.or(Long.fromString('9223372036854775808'));
+      dec.high = dec.high.or(Long.MIN_VALUE);
     }
 
     // Encode into a buffer
