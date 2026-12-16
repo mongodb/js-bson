@@ -1571,63 +1571,6 @@ describe('BSON', function () {
   /**
    * @ignore
    */
-  it('ObjectId should have a correct cached representation of the hexString', function (done) {
-    ObjectId.cacheHexString = true;
-    // generated ObjectID uses lazy caching
-    var a = new ObjectId();
-    expect(a.isCached()).to.be.false;
-    a.toHexString();
-    expect(a.isCached()).to.be.true;
-    expect(a.toHexString()).to.equal(a.toHexString());
-
-    // hexString caches immediately
-    a = new ObjectId(a.toHexString());
-    expect(a.isCached()).to.be.true;
-    a.toHexString();
-    expect(a.isCached()).to.be.true;
-    expect(a.toHexString()).to.equal(a.toHexString());
-
-    // fromHexString
-    a = ObjectId.createFromHexString(a.toHexString());
-    expect(a.isCached()).to.be.false;
-    a.toHexString();
-    expect(a.isCached()).to.be.true;
-    expect(a.toHexString()).to.equal(a.toHexString());
-
-    // number
-    var genTime = a.generationTime;
-    a = new ObjectId(genTime);
-    expect(a.isCached()).to.be.false;
-    a.toHexString();
-    expect(a.isCached()).to.be.true;
-    expect(a.toHexString()).to.equal(a.toHexString());
-
-    // generationTime
-    a.generationTime = genTime;
-    expect(a.isCached()).to.be.true;
-    expect(a.toHexString()).to.equal(a.toHexString());
-
-    // createFromTime
-    a = ObjectId.createFromTime(genTime);
-    expect(a.isCached()).to.be.false;
-    a.toHexString();
-    expect(a.isCached()).to.be.true;
-    expect(a.toHexString()).to.equal(a.toHexString());
-
-    ObjectId.cacheHexString = false;
-
-    // No longer caches after cache is disabled
-    a = new ObjectId();
-    expect(a.isCached()).to.be.false;
-    a.toHexString();
-    expect(a.isCached()).to.be.false;
-
-    done();
-  });
-
-  /**
-   * @ignore
-   */
   it('Should fail to create ObjectId due to illegal hex code', function (done) {
     try {
       new ObjectId('zzzzzzzzzzzzzzzzzzzzzzzz');

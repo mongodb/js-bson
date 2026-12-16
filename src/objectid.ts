@@ -4,9 +4,6 @@ import { type InspectFn, defaultInspect } from './parser/utils';
 import { ByteUtils } from './utils/byte_utils';
 import { NumberUtils } from './utils/number_utils';
 
-/** ObjectId hexString cache @internal */
-const __idCache = new WeakMap(); // TODO(NODE-6549): convert this to #__id private field when target updated to ES2022
-
 /** byte (0-255): its 2-character lowercase hex pair @internal */
 const byteToHex: string[] = [];
 for (let n = 0; n < 256; n++) byteToHex.push(n.toString(16).padStart(2, '0'));
@@ -91,12 +88,6 @@ export class ObjectId extends BSONValue {
       startupSnapshot?.addDeserializeCallback?.(this.resetState);
     }
   }
-
-  /**
-   * @deprecated `toHexString()` is already fast, so `cacheHexString` is unnecessary. It will be
-   * removed in the next major version.
-   */
-  static cacheHexString: boolean;
 
   /**
    * The 12 ObjectId bytes packed as four 24-bit integers (bytes 0-2, 3-5, 6-8, 9-11).
@@ -258,10 +249,6 @@ export class ObjectId extends BSONValue {
     } else if (typeof workingId === 'string') {
       if (ObjectId.validateHexString(workingId)) {
         this.setFromHex(workingId);
-        // If we are caching the hex string
-        if (ObjectId.cacheHexString) {
-          __idCache.set(this, workingId);
-        }
       } else {
         throw new BSONError(
           'input must be a 24 character hex string, 12 byte Uint8Array, or an integer'
@@ -297,9 +284,6 @@ export class ObjectId extends BSONValue {
   set id(value: Uint8Array) {
     const bytes = value instanceof Uint8Array ? value : ByteUtils.toLocalBufferType(value);
     this.setFromBytes(bytes);
-    if (ObjectId.cacheHexString) {
-      __idCache.set(this, ByteUtils.toHex(bytes));
-    }
   }
 
   /**
@@ -327,17 +311,12 @@ export class ObjectId extends BSONValue {
 
   /** Returns the ObjectId id as a 24 lowercase character hex string representation */
   toHexString(): string {
-    if (ObjectId.cacheHexString) {
-      const __id = __idCache.get(this);
-      if (__id) return __id;
-    }
-
     // Encode the four packed integers to hex via a byte->pair lookup table.
     const i0 = this.i0;
     const i1 = this.i1;
     const i2 = this.i2;
     const i3 = this.i3;
-    const hexString =
+    return (
       byteToHex[(i0 >>> 16) & 0xff] +
       byteToHex[(i0 >>> 8) & 0xff] +
       byteToHex[i0 & 0xff] +
@@ -349,13 +328,8 @@ export class ObjectId extends BSONValue {
       byteToHex[i2 & 0xff] +
       byteToHex[(i3 >>> 16) & 0xff] +
       byteToHex[(i3 >>> 8) & 0xff] +
-      byteToHex[i3 & 0xff];
-
-    if (ObjectId.cacheHexString) {
-      __idCache.set(this, hexString);
-    }
-
-    return hexString;
+      byteToHex[i3 & 0xff]
+    );
   }
 
   /**
@@ -557,11 +531,6 @@ export class ObjectId extends BSONValue {
   /** @internal */
   static fromExtendedJSON(doc: ObjectIdExtended): ObjectId {
     return new ObjectId(doc.$oid);
-  }
-
-  /** @internal */
-  private isCached(): boolean {
-    return ObjectId.cacheHexString && __idCache.has(this);
   }
 
   /**
