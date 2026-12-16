@@ -373,7 +373,7 @@ const toHexTests: ByteUtilTest<'toHex'>[] = [
     }
   }
 ];
-const toISO88591Tests: ByteUtilTest<'toISO88591'>[] = [
+const fromISO88591Tests: ByteUtilTest<'fromISO88591'>[] = [
   {
     name: 'should create buffer from ISO-8859-1 input',
     inputs: [Buffer.from('abc\u{1f913}', 'utf8').toString('latin1')],
@@ -391,7 +391,7 @@ const toISO88591Tests: ByteUtilTest<'toISO88591'>[] = [
     }
   }
 ];
-const fromISO88591Tests: ByteUtilTest<'fromISO88591'>[] = [
+const toISO88591Tests: ByteUtilTest<'toISO88591'>[] = [
   {
     name: 'should create latin1 string from buffer input',
     inputs: [Buffer.from('abc\u{1f913}', 'utf8')],
@@ -870,8 +870,8 @@ const table = new Map<keyof ByteUtils, ByteUtilTest<keyof ByteUtils>[]>([
   ['toBase64', toBase64Tests],
   ['fromHex', fromHexTests],
   ['toHex', toHexTests],
-  ['toISO88591', toISO88591Tests],
   ['fromISO88591', fromISO88591Tests],
+  ['toISO88591', toISO88591Tests],
   ['encodeUTF8Into', encodeUTF8IntoTests],
   ['fromUTF8', fromUTF8Tests],
   ['utf8ByteLength', utf8ByteLengthTests],

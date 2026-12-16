@@ -39,10 +39,10 @@ export type ByteUtils = {
   toUTF8: (text: string) => Uint8Array;
   /** Create a base64 string from bytes */
   toBase64: (buffer: Uint8Array) => string;
-  /** **Legacy** binary strings are an outdated method of data transfer. Do not add public API support for interpreting this format. Creates ISO-8859-1 bytes from a string */
-  toISO88591: (binaryString: string) => Uint8Array;
-  /** **Legacy** binary strings are an outdated method of data transfer. Do not add public API support for interpreting this format. Creates a string from ISO-8859-1 bytes */
-  fromISO88591: (buffer: Uint8Array) => string;
+  /** **Legacy** binary strings are an outdated method of data transfer. Do not add public API support for interpreting this format */
+  fromISO88591: (codePoints: string) => Uint8Array;
+  /** **Legacy** binary strings are an outdated method of data transfer. Do not add public API support for interpreting this format */
+  toISO88591: (buffer: Uint8Array) => string;
   /** Create a Uint8Array from a hex string */
   fromHex: (hex: string) => Uint8Array;
   /** Create a lowercase hex string from bytes */
