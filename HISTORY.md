@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [8.0.0](https://github.com/mongodb/js-bson/compare/v8.0.0-alpha...v8.0.0) (2026-12-21)
+
+
+### Miscellaneous Chores
+
+* prepare for 8.0 release ([#1000](https://github.com/mongodb/js-bson/issues/1000)) ([563480a](https://github.com/mongodb/js-bson/commit/563480a86ae505adc562fe35cdb765fb19d87a46))
+
 ## [8.0.0-alpha](https://github.com/mongodb/js-bson/compare/v7.4.0...v8.0.0-alpha) (2026-12-16)
 
 
