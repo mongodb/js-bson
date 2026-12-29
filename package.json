@@ -52,7 +52,7 @@
     "sinon": "^22.1.0",
     "sinon-chai": "^4.0.1",
     "source-map-support": "^0.5.21",
-    "tar": "^7.4.3",
+    "tar": "^8.1.6",
     "ts-node": "^10.9.2",
     "tsd": "^0.33.0",
     "typescript": "^5.8.3",
